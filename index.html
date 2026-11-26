@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="description" content="Demonstração do PDC - Plano de Cuidado com o método MAP e a marca Omint Saúde.">
+    <title>PDC - Plano de Cuidado · Omint</title>
+    <link rel="icon" type="image/png" href="./assets/brand/sipclick-favicon.png">
+    <link rel="apple-touch-icon" href="./assets/brand/sipclick-apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/styles-v0.005.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+        <div class="sidebar-brand">
+          <div class="brand-logo--sip"><img src="./assets/brand/sipclick-logo.webp" alt="Sipclick"></div>
+          <div class="brand-product">
+            <strong>PDC - Plano de Cuidado</strong>
+            <span>MAP · Mapeamento e Acompanhamento Psicológico</span>
+          </div>
+        </div>
+        <nav id="nav"></nav>
+        <section class="care-card" id="care-card" aria-labelledby="care-title" hidden>
+          <div class="care-card-heading">
+            <span class="care-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg></span>
+            <div><span class="care-kicker">Cuidado e acolhimento</span><h2 id="care-title">Você não está só.</h2></div>
+          </div>
+          <p>Sempre que precisar conversar, encontre um profissional pronto para ouvir você.</p>
+          <button class="care-card-button" data-route="network">Falar com profissional <span aria-hidden="true">→</span></button>
+        </section>
+        <div class="sidebar-foot">
+          <strong>Demo v0.006</strong><br>
+          Visões e dados demonstrativos.<br>
+          Identidade Sipclick · marca Omint.
+        </div>
+      </aside>
+      <div class="overlay" id="overlay"></div>
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="menu-btn" data-action="menu" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+            <div>
+              <div class="topbar-title" id="topbar-title">Visão geral</div>
+              <div class="topbar-sub" id="topbar-sub">MAP · Mapeamento e Acompanhamento Psicológico</div>
+            </div>
+          </div>
+          <div class="view-switch" id="view-switch" aria-label="Trocar visão do protótipo"></div>
+          <div class="topbar-right">
+            <span class="demo-badge"><span class="pulse"></span>Demo</span>
+            <div class="client-brand"><img src="./assets/brand/omint-logo.webp" alt="Omint Saúde"></div>
+          </div>
+        </header>
+        <main class="content page" id="view"></main>
+      </div>
+    </div>
+    <button class="mobile-care" id="mobile-care" data-route="network" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg>
+      <span>Falar com profissional</span>
+    </button>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h3 id="modal-title"></h3>
+            <p id="modal-sub"></p>
+          </div>
+          <button class="modal-close" data-action="close-modal" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot" id="modal-foot"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/app-v0.006.js"></script>
+  </body>
+</html>
