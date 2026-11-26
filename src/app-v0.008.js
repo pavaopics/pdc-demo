@@ -5,7 +5,7 @@ import {
   DEMO_ANSWERS,
   DEMO_RISK_ANSWERS,
   DEMO_ANAMNESE_ANSWERS,
-} from './data-v0.007.js';
+} from './data-v0.008.js';
 
 import {
   navHTML,
@@ -23,7 +23,7 @@ import {
   renderAdmin,
   modalProfessional,
   modalRisk,
-} from './render-v0.007.js';
+} from './render-v0.008.js';
 
 import { filterClinicalCases } from './filtros-v0.007.js';
 
@@ -33,8 +33,8 @@ import {
   perspectiveSwitcherHTML,
 } from './perspectivas-v0.003.js';
 
-const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.007';
-const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.006', 'sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
+const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.008';
+const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.007', 'sipclick-avaliacao-psico-v0.006', 'sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
 
 const CLINIC_FILTERS = { query: '', risk: 'todos', status: 'todos', company: 'todas' };
 const NETWORK_FILTERS = { query: '', specialty: 'todas', mode: 'todas' };
@@ -618,4 +618,4 @@ const boot = () => {
 
 boot();
 
-console.log(`${BRAND.product} v0.007 · demo PDC · dados fictícios`);
+console.log(`${BRAND.product} v0.008 · demo PDC · dados fictícios`);

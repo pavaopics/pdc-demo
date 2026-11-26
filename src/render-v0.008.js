@@ -13,12 +13,12 @@ import {
   DEMO_ANAMNESE,
   DEMO_ANAMNESE_QUESTIONS,
   REPORT_PERIODS,
-} from './data-v0.007.js';
+} from './data-v0.008.js';
 
 import { companyDashboard, filterClinicalCases, filterProfessionals, scoreTone } from './filtros-v0.007.js';
 
 const TITLES = {
-  home: ['Visão geral', 'MAP · Mapeamento e Acompanhamento Psicológico'],
+  home: ['Visão geral', 'Cuidado ao longo do tempo'],
   consent: ['Consentimento', 'Transparência antes da primeira resposta'],
   assessment: ['Mapa de cuidado', 'Seis dimensões do funcionamento e necessidades'],
   result: ['Meu resultado', 'Mapa inicial e leitura para conversa de cuidado'],
@@ -535,7 +535,7 @@ export function renderHome(state) {
             <span class="hero-care-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg></span>
             <div><span class="hero-care-label">Um espaço de escuta</span><h3>Uma conversa começa por aqui.</h3></div>
           </div>
-          <p>O MAP organiza sua percepção em seis dimensões para apoiar a conversa com um profissional. Seu resultado é um ponto de partida, não um diagnóstico.</p>
+          <p>Esta avaliação organiza sua percepção em seis dimensões para apoiar a conversa com um profissional. Seu resultado é um ponto de partida, não um diagnóstico.</p>
           <div class="hero-stats">
             <div class="hero-stat"><strong>6</strong><span>dimensões</span></div>
             <div class="hero-stat"><strong>30</strong><span>afirmações</span></div>
@@ -655,7 +655,7 @@ export function renderAssessment(state) {
     };
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Mapa de cuidado · etapa 7 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões do MAP. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
+        <div><p class="eyebrow">Mapa de cuidado · etapa 7 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões da avaliação. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
         <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
       </div>
       <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">7 de ${total}</span></div>
@@ -667,7 +667,7 @@ export function renderAssessment(state) {
 
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Mapa de cuidado · etapa 8 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O MAP combina números e escuta. Estas três perguntas são opcionais e ajudam o profissional a compreender o contexto antes da primeira conversa.</p></div>
+      <div><p class="eyebrow">Mapa de cuidado · etapa 8 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O mapeamento combina números e escuta. Estas três perguntas são opcionais e ajudam o profissional a compreender o contexto antes da primeira conversa.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="finish-assessment">Concluir mapa</button></div>
     </div>
     <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:100%"></div></div><span class="small muted">8 de ${total}</span></div>
@@ -811,7 +811,7 @@ export function renderEvolution(state) {
   const scores = scoresOf(answers);
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Acompanhamento longitudinal</p><h1 class="page-title">A evolução não precisa ser uma linha reta.</h1><p class="page-sub">Compare sua percepção ao longo do tempo. O MAP é autorrelato; a leitura de cuidado considera também a observação do profissional e indicadores qualitativos.</p></div>
+      <div><p class="eyebrow">Acompanhamento longitudinal</p><h1 class="page-title">A evolução não precisa ser uma linha reta.</h1><p class="page-sub">Compare sua percepção ao longo do tempo. O mapeamento é autorrelato; a leitura de cuidado considera também a observação do profissional e indicadores qualitativos.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="result">Voltar ao mapa</button><button class="btn btn-primary" data-action="reassessment">Fazer reavaliação</button></div>
     </div>
     <div class="kpi-grid">
@@ -831,7 +831,7 @@ export function renderEvolution(state) {
     </div>
     <div class="disclaimer">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora. A comparação deve ser feita com a equipe de cuidado.</div>
     <div class="grid grid-2">
-      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Três fontes de acompanhamento</h3><p class="card-text">O MAP não vive só do questionário.</p></div></div><div class="consent-list"><div class="consent-item"><span class="num">1</span><div><strong>Autorrelato</strong><span>Como a pessoa percebe suas dificuldades e mudanças.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Observação do profissional</strong><span>Registros e compreensão do profissional ao longo dos encontros.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Indicadores qualitativos</strong><span>Mudanças percebidas na rotina, nos vínculos e nas escolhas.</span></div></div></div></div>
+      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Três fontes de acompanhamento</h3><p class="card-text">O mapeamento não vive só do questionário.</p></div></div><div class="consent-list"><div class="consent-item"><span class="num">1</span><div><strong>Autorrelato</strong><span>Como a pessoa percebe suas dificuldades e mudanças.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Observação do profissional</strong><span>Registros e compreensão do profissional ao longo dos encontros.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Indicadores qualitativos</strong><span>Mudanças percebidas na rotina, nos vínculos e nas escolhas.</span></div></div></div></div>
       <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Próxima conversa</h3><p class="card-text">Leve o mapa e o PDC para o encontro.</p></div></div><p class="card-text">A reavaliação não é uma prova. Ela serve para ajustar o plano, reconhecer avanços e identificar o que ainda precisa de cuidado.</p><div class="actions mt-2"><button class="btn btn-primary" data-route="network">Falar com profissional</button><button class="btn btn-secondary" data-route="diary">Abrir diário</button></div></div>
     </div>
   `;
@@ -982,7 +982,7 @@ export function renderAdmin(state) {
   const professionalFilters = { query: '', specialty: 'todas', ...(state.adminProfessionalFilters || {}) };
   const professionals = filterProfessionals(PROFESSIONALS, professionalFilters);
   const toggles = [
-    ['map', 'Método MAP', 'Seis dimensões, 30 itens e escala 0 a 10.'],
+    ['map', 'Método de mapeamento', 'Seis dimensões, 30 itens e escala 0 a 10.'],
     ['safety', 'Checagem de segurança', 'Duas perguntas e protocolo de risco.'],
     ['anamnese', 'História de vida', 'Sete dimensões qualitativas para a escuta.'],
     ['diary', 'Diário emocional', 'Registro entre encontros, visível à equipe de cuidado.'],
@@ -991,7 +991,7 @@ export function renderAdmin(state) {
   ];
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Configuração demonstrativa</p><h1 class="page-title">A identidade Sipclick, com a Omint ao lado.</h1><p class="page-sub">Este protótipo mostra a identidade Sipclick, a marca parceira no topo, o método MAP, a rede de cuidado e as regras de privacidade.</p></div>
+      <div><p class="eyebrow">Configuração demonstrativa</p><h1 class="page-title">A identidade Sipclick, com a Omint ao lado.</h1><p class="page-sub">Este protótipo mostra a identidade Sipclick, a marca parceira no topo, o método de mapeamento, a rede de cuidado e as regras de privacidade.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-action="reset-demo">Reiniciar demonstração</button><button class="btn btn-primary" data-action="toast" data-message="Publicação disponível após aprovação do protótipo.">Publicar</button></div>
     </div>
     <div class="admin-grid">
@@ -1005,7 +1005,7 @@ export function renderAdmin(state) {
         </div>
       </div>
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Método</h3><p class="card-text">MAP — Mapeamento e Acompanhamento Psicológico.</p></div>${pill('Ativo', 'good')}</div>
+        <div class="card-head"><div><h3 class="card-title">Método</h3><p class="card-text">Mapeamento e acompanhamento de cuidado.</p></div>${pill('Ativo', 'good')}</div>
         <div class="consent-list">
           ${PILLARS.map((pillar) => `<div class="consent-item"><span class="num">${pillar.short.slice(0, 1)}</span><div><strong>${esc(pillar.name)}</strong><span>${esc(pillar.description)}</span></div></div>`).join('')}
         </div>
@@ -1020,7 +1020,7 @@ export function renderAdmin(state) {
           <div class="consent-item"><span class="num">1</span><div><strong>Dado sensível</strong><span>Acesso individual apenas para a pessoa e a equipe de cuidado autorizada.</span></div></div>
           <div class="consent-item"><span class="num">2</span><div><strong>Empresa vê agregado</strong><span>Nenhum nome, resposta ou dimensão individual no painel Omint.</span></div></div>
           <div class="consent-item"><span class="num">3</span><div><strong>Supervisão humana</strong><span>A IA organiza temas para revisão. Não diagnostica nem define tratamento.</span></div></div>
-          <div class="consent-item"><span class="num">4</span><div><strong>CFP e SATEPSI</strong><span>O MAP é monitoramento autorreferido, não teste psicológico validado. Produto de cuidado exige validação e responsável técnico.</span></div></div>
+          <div class="consent-item"><span class="num">4</span><div><strong>CFP e SATEPSI</strong><span>Este mapeamento é um monitoramento autorreferido, não teste psicológico validado. Produto de cuidado exige validação e responsável técnico.</span></div></div>
         </div>
       </div>
       <div class="card card-pad">
@@ -1035,7 +1035,7 @@ export function renderAdmin(state) {
       </div>
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Consentimento</h3><p class="card-text">Texto base para a Omint revisar com jurídico e psicologia.</p></div></div>
-        <p class="card-text">Li e concordo com o uso das minhas respostas para mapeamento de cuidado e acompanhamento de cuidado. Entendo que o MAP é monitoramento autorreferido, não diagnóstico, e que posso solicitar acesso, correção, exclusão ou revogar o consentimento. Em situação de risco, o protocolo de cuidado será acionado.</p>
+        <p class="card-text">Li e concordo com o uso das minhas respostas para mapeamento de cuidado e acompanhamento de cuidado. Entendo que este mapeamento é um monitoramento autorreferido, não diagnóstico, e que posso solicitar acesso, correção, exclusão ou revogar o consentimento. Em situação de risco, o protocolo de cuidado será acionado.</p>
         <div class="disclaimer mt-2">Este texto é demonstrativo. A versão final precisa de revisão jurídica e do profissional responsável técnico.</div>
       </div>
     </div>
@@ -1055,7 +1055,7 @@ export function modalRisk() {
   return {
     title: 'Protocolo de risco',
     sub: 'Situações de risco exigem avaliação específica.',
-    body: `<p>O MAP não é um protocolo de avaliação de risco. Quando há ideação suicida, autolesão, violência ou comprometimento grave do funcionamento, a conduta é humana e prioritária.</p><div class="consent-list mt-2"><div class="consent-item"><span class="num">1</span><div><strong>Contato imediato</strong><span>Ligar para a pessoa, confirmar segurança e acionar a rede de apoio.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Emergência</strong><span>CVV 188, SAMU 192 ou serviço de emergência local. Em risco imediato, não deixar a pessoa sozinha.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Registro</strong><span>Registrar conduta, horário e encaminhamento no registro de cuidado, com acesso restrito.</span></div></div><div class="consent-item"><span class="num">4</span><div><strong>Supervisão</strong><span>Discutir o caso em supervisão de cuidado e revisar o PDC.</span></div></div></div>`,
+    body: `<p>Este mapeamento não é um protocolo de avaliação de risco. Quando há ideação suicida, autolesão, violência ou comprometimento grave do funcionamento, a conduta é humana e prioritária.</p><div class="consent-list mt-2"><div class="consent-item"><span class="num">1</span><div><strong>Contato imediato</strong><span>Ligar para a pessoa, confirmar segurança e acionar a rede de apoio.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Emergência</strong><span>CVV 188, SAMU 192 ou serviço de emergência local. Em risco imediato, não deixar a pessoa sozinha.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Registro</strong><span>Registrar conduta, horário e encaminhamento no registro de cuidado, com acesso restrito.</span></div></div><div class="consent-item"><span class="num">4</span><div><strong>Supervisão</strong><span>Discutir o caso em supervisão de cuidado e revisar o PDC.</span></div></div></div>`,
     foot: `<button class="btn btn-secondary btn-sm" data-action="close-modal">Fechar</button><button class="btn btn-danger btn-sm" data-action="toast" data-message="Contato humano registrado na demonstração.">Registrar contato</button>`,
   };
 }
