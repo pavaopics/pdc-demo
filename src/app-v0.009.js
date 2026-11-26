@@ -5,7 +5,8 @@ import {
   DEMO_ANSWERS,
   DEMO_RISK_ANSWERS,
   DEMO_ANAMNESE_ANSWERS,
-} from './data-v0.008.js';
+  DEMO_CARE_ANSWERS,
+} from './data-v0.009.js';
 
 import {
   navHTML,
@@ -23,7 +24,7 @@ import {
   renderAdmin,
   modalProfessional,
   modalRisk,
-} from './render-v0.008.js';
+} from './render-v0.009.js';
 
 import { filterClinicalCases } from './filtros-v0.007.js';
 
@@ -33,8 +34,8 @@ import {
   perspectiveSwitcherHTML,
 } from './perspectivas-v0.003.js';
 
-const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.008';
-const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.007', 'sipclick-avaliacao-psico-v0.006', 'sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
+const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.009';
+const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.008', 'sipclick-avaliacao-psico-v0.007', 'sipclick-avaliacao-psico-v0.006', 'sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
 
 const CLINIC_FILTERS = { query: '', risk: 'todos', status: 'todos', company: 'todas' };
 const NETWORK_FILTERS = { query: '', specialty: 'todas', mode: 'todas' };
@@ -45,6 +46,8 @@ const DEFAULT_STATE = {
   perspective: 'colaborador',
   step: 0,
   answers: {},
+  careAnswers: {},
+  carePriority: null,
   anamnese: {},
   diary: [],
   diaryMood: 4,
@@ -79,6 +82,8 @@ const loadState = () => {
       ...parsed,
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       answers: { ...(parsed.answers || {}) },
+      careAnswers: { ...(parsed.careAnswers || {}) },
+      carePriority: parsed.carePriority || null,
       anamnese: { ...(parsed.anamnese || {}) },
       diary: Array.isArray(parsed.diary) ? parsed.diary : [],
       clinicFilters: { ...CLINIC_FILTERS, ...(parsed.clinicFilters || {}) },
@@ -231,7 +236,7 @@ const captureFormulation = () => {
 };
 
 const goNext = () => {
-  if (state.step < 7) {
+  if (state.step < 8) {
     state.step += 1;
   } else {
     captureAnamnese();
@@ -250,13 +255,14 @@ const goBack = () => {
 
 const fillDemo = () => {
   state.answers = { ...DEMO_ANSWERS };
+  state.careAnswers = { ...DEMO_CARE_ANSWERS };
   render();
   toast('Exemplo preenchido. Ajuste o que quiser.');
 };
 
 const fillRiskDemo = () => {
   state.answers = { ...DEMO_RISK_ANSWERS };
-  state.step = 6;
+  state.step = 7;
   render();
   toast('Cenário de risco simulado. Veja o protocolo no resultado.');
 };
@@ -373,6 +379,15 @@ document.addEventListener('click', (event) => {
     case 'set-perspective':
       switchPerspective(target.dataset.perspective);
       break;
+    case 'care-path':
+      state.carePriority = target.dataset.priority || null;
+      state.step = 0;
+      navigate('consent');
+      break;
+    case 'care-priority':
+      state.carePriority = target.dataset.value || null;
+      render();
+      break;
     case 'menu':
       toggleSidebar();
       break;
@@ -403,6 +418,7 @@ document.addEventListener('click', (event) => {
       break;
     case 'demo-result':
       if (!Object.keys(state.answers).length) state.answers = { ...DEMO_ANSWERS };
+      if (!Object.keys(state.careAnswers).length) state.careAnswers = { ...DEMO_CARE_ANSWERS };
       navigate('result');
       break;
     case 'demo-anamnese':
@@ -511,6 +527,16 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('input', (event) => {
+  const care = event.target.closest('[data-care]');
+  if (care) {
+    const key = care.dataset.care;
+    state.careAnswers[key] = Number(care.value);
+    const display = document.querySelector(`[data-care-value="${key}"]`);
+    if (display) display.textContent = care.value;
+    saveState();
+    return;
+  }
+
   const search = event.target.closest('[data-filter-search]');
   if (search) {
     const scope = search.dataset.filterSearch;
@@ -618,4 +644,4 @@ const boot = () => {
 
 boot();
 
-console.log(`${BRAND.product} v0.008 · demo PDC · dados fictícios`);
+console.log(`${BRAND.product} v0.009 · demo PDC · dados fictícios`);

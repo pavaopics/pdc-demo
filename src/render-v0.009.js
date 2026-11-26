@@ -13,7 +13,10 @@ import {
   DEMO_ANAMNESE,
   DEMO_ANAMNESE_QUESTIONS,
   REPORT_PERIODS,
-} from './data-v0.008.js';
+  CARE_QUESTIONS,
+  DEMO_CARE_ANSWERS,
+  CARE_PRIORITY_OPTIONS,
+} from './data-v0.009.js';
 
 import { companyDashboard, filterClinicalCases, filterProfessionals, scoreTone } from './filtros-v0.007.js';
 
@@ -25,7 +28,7 @@ const TITLES = {
   pti: ['Plano de cuidado', 'PDC construído em conjunto com a equipe de cuidado'],
   network: ['Rede de cuidado', 'Profissionais da Omint para continuar o cuidado'],
   evolution: ['Evolução', 'Comparação longitudinal do autorrelato'],
-  diary: ['Diário emocional', 'Registro entre encontros'],
+  diary: ['Diário de cuidado', 'Registro entre encontros'],
   clinician: ['Painel de cuidado', 'Casos, risco e acompanhamento de cuidado'],
   omint: ['Painel Omint', 'Indicadores agregados e proteção individual'],
   admin: ['Configuração', 'Marca, método, privacidade e rede'],
@@ -82,15 +85,54 @@ const CARE_TEMPLATES = {
   },
 };
 
-const CARE_INDICATIONS = [
-  { title: 'Saúde mental', professional: 'Psicologia', text: 'Apoio para emoções, ansiedade, sobrecarga e momentos difíceis.' },
-  { title: 'Sono e rotina', professional: 'Psicologia ou terapia do sono', text: 'Ajustes de descanso, pausas e organização da rotina.' },
-  { title: 'Alimentação', professional: 'Nutrição', text: 'Orientação alimentar possível para mais energia e estabilidade no dia.' },
-  { title: 'Movimento', professional: 'Educação física', text: 'Plano de movimento gradual, respeitando seu condicionamento.' },
-  { title: 'Práticas integrativas', professional: 'Terapeuta integrativo', text: 'Respiração, relaxamento e práticas complementares de cuidado.' },
-];
+const careAnswersOf = (state) => ({ ...DEMO_CARE_ANSWERS, ...(state.careAnswers || {}) });
 
-const careIndications = (limit = 5) => CARE_INDICATIONS.slice(0, limit);
+const averageCare = (scores, keys) => {
+  const values = keys.map((key) => scores[key]).filter((value) => typeof value === 'number' && Number.isFinite(value));
+  return values.length ? Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10 : null;
+};
+
+const priorityLabel = (key) => CARE_PRIORITY_OPTIONS.find((option) => option.key === key)?.label || 'Cuidar de mim';
+
+const careAreasFor = (state, scores) => {
+  const care = careAnswersOf(state);
+  const mind = averageCare(scores, ['identidade', 'emocional', 'cognitivo', 'relacionamentos']);
+  const practices = averageCare(scores, ['emocional', 'relacionamentos']);
+  return [
+    { key: 'saude-mental', title: 'Saúde mental', score: mind, professional: 'Psicologia', text: 'Apoio para emoções, ansiedade, sobrecarga e momentos difíceis.' },
+    { key: 'sono', title: 'Sono e rotina', score: care.sono, professional: 'Psicologia ou terapia do sono', text: 'Ajustes de descanso, pausas e organização da rotina.' },
+    { key: 'alimentacao', title: 'Alimentação', score: care.alimentacao, professional: 'Nutrição', text: 'Orientação alimentar possível para mais energia e estabilidade no dia.' },
+    { key: 'movimento', title: 'Movimento', score: care.movimento, professional: 'Educação física', text: 'Plano de movimento gradual, respeitando seu condicionamento.' },
+    { key: 'prevencao', title: 'Prevenção e acompanhamento', score: 7, professional: 'Clínico geral', text: 'Consultas, exames e acompanhamento preventivo.' },
+    { key: 'praticas', title: 'Práticas integrativas', score: practices ?? 7, professional: 'Terapeuta integrativo', text: 'Respiração, relaxamento e práticas complementares de cuidado.' },
+  ];
+};
+
+const orderedCareAreas = (state, scores) => {
+  const priority = state.carePriority;
+  return careAreasFor(state, scores).sort((a, b) => {
+    if (a.key === priority) return -1;
+    if (b.key === priority) return 1;
+    return (a.score ?? 10) - (b.score ?? 10);
+  });
+};
+
+const careIndications = (state, scores, limit = 6) => orderedCareAreas(state, scores).slice(0, limit);
+const careFronts = (state, scores, limit = 3) => orderedCareAreas(state, scores).slice(0, limit);
+
+const CARE_TEAM_ORDER = ['p3', 'p4', 'p6', 'p1', 'p5', 'p2'];
+
+const teamMini = (order = ['p3', 'p4', 'p6', 'p1']) => `
+  <div class="team-mini">
+    ${order.map((id) => {
+      const pro = PROFESSIONALS.find((item) => item.id === id);
+      if (!pro) return '';
+      const initials = pro.name.split(' ').slice(0, 2).map((part) => part[0]).join('');
+      return `<div class="team-mini-row"><div class="avatar small">${esc(initials)}</div><div><strong>${esc(pro.role)}</strong><span>${esc(pro.name)} · ${esc(pro.next)}</span></div></div>`;
+    }).join('')}
+  </div>
+  <button class="btn btn-secondary btn-sm mt-2" data-route="network">Ver equipe completa</button>
+`;
 
 const MATRIX_LABELS = {
   'altos-baixo': 'Manutenção do bem-estar',
@@ -231,7 +273,7 @@ export function navHTML(route, perspective = 'colaborador', clinicianTab = 'mapa
       ${navItem('pti', 'Meu plano', route === 'pti')}
       ${navItem('network', 'Rede de cuidado', route === 'network')}
       ${navItem('evolution', 'Minha evolução', route === 'evolution')}
-      ${navItem('diary', 'Diário emocional', route === 'diary')}
+      ${navItem('diary', 'Diário de cuidado', route === 'diary')}
     </div>
   `;
 }
@@ -465,7 +507,7 @@ const caseTabContent = (state, item) => {
       <div class="card card-pad mt-2">
         <div class="card-head"><div><h3 class="card-title">Outras indicações de cuidado</h3><p class="card-text">A equipe pode combinar diferentes frentes além da terapia.</p></div>${pill('Multiprofissional', 'good')}</div>
         <div class="consent-list">
-          ${careIndications(5).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
+          ${careIndications(state, item.scores, 6).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
         </div>
       </div>`;
   }
@@ -477,7 +519,7 @@ const caseTabContent = (state, item) => {
         return `<div class="spark-card"><h4>${esc(pillar.name)}</h4><div class="spark-meta"><strong>${fmt(current)}</strong><span>de 10</span></div>${sparkSVG(series, pillar.color)}</div>`;
       }).join('')}</div>
       <div class="disclaimer mt-2">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora.</div>
-      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Diário emocional</h3><p class="card-text">Registros entre encontros enviados pela pessoa.</p></div></div>${item.diary
+      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Diário de cuidado</h3><p class="card-text">Registros entre encontros enviados pela pessoa.</p></div></div>${item.diary
         .map(
           (entry) => `<div class="diary-entry mt-1"><div class="diary-entry-top"><strong>${esc(entry.date)}</strong>${moodDots(entry.mood)}</div><p>${esc(entry.note)}</p></div>`,
         )
@@ -524,7 +566,7 @@ export function renderHome(state) {
         <div>
           <span class="hero-kicker">Seu espaço de cuidado · Omint</span>
           <h1>Um espaço para olhar para você.</h1>
-          <p>Conheça melhor suas emoções, relações e recursos pessoais. A partir do seu mapa, você e a equipe de cuidado podem construir um caminho de cuidado no seu ritmo.</p>
+          <p>Conheça seu momento, seus hábitos e sua rede de apoio. A partir disso, você e a equipe de cuidado montam um plano com o que faz sentido para a sua vida.</p>
           <div class="hero-actions">
             <button class="btn btn-primary" data-route="consent">Começar minha jornada</button>
             <button class="btn btn-secondary" data-route="result">Ver resultado de exemplo</button>
@@ -539,22 +581,22 @@ export function renderHome(state) {
           <div class="hero-stats">
             <div class="hero-stat"><strong>6</strong><span>dimensões</span></div>
             <div class="hero-stat"><strong>30</strong><span>afirmações</span></div>
-            <div class="hero-stat"><strong>Você</strong><span>no seu ritmo</span></div>
+            <div class="hero-stat"><strong>3</strong><span>hábitos de cuidado</span></div>
           </div>
         </div>
       </div>
     </section>
 
     <div class="persona-grid">
-      <button class="persona-card" data-route="assessment"><span class="persona-icon">01</span><strong>Meu mapa</strong><span>Responda às afirmações no seu tempo.</span></button>
-      <button class="persona-card" data-route="result"><span class="persona-icon">02</span><strong>Meu resultado</strong><span>Veja uma leitura inicial para conversar com um profissional.</span></button>
-      <button class="persona-card" data-route="pti"><span class="persona-icon">03</span><strong>Meu plano</strong><span>Conheça ações e objetivos construídos em conjunto.</span></button>
-      <button class="persona-card" data-route="network"><span class="persona-icon">04</span><strong>Rede de cuidado</strong><span>Encontre profissionais de acordo com sua necessidade.</span></button>
+      <button class="persona-card" data-action="care-path" data-priority="sono"><span class="persona-icon">01</span><strong>Dormir melhor</strong><span>Um check-up rápido e um plano para o seu sono.</span></button>
+      <button class="persona-card" data-action="care-path" data-priority="alimentacao"><span class="persona-icon">02</span><strong>Alimentar melhor</strong><span>Orientação possível para mais energia no dia.</span></button>
+      <button class="persona-card" data-action="care-path" data-priority="movimento"><span class="persona-icon">03</span><strong>Movimentar o corpo</strong><span>Um começo possível, sem cobrança e no seu ritmo.</span></button>
+      <button class="persona-card" data-action="care-path" data-priority="saude-mental"><span class="persona-icon">04</span><strong>Cuidar da mente</strong><span>Um espaço para emoções, vínculos e sobrecarga.</span></button>
     </div>
 
     <div class="grid grid-2">
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">O que você vai encontrar no mapa</h3><p class="card-text">Seis dimensões para ajudar você a refletir sobre o momento atual.</p></div></div>
+        <div class="card-head"><div><h3 class="card-title">O que você vai encontrar no cuidado</h3><p class="card-text">Seis dimensões do momento atual e um check-up rápido de sono, alimentação e movimento.</p></div></div>
         <div class="consent-list">${PILLARS.map((pillar, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(pillar.name)}</strong><span>${esc(pillar.description)}</span></div></div>`).join('')}</div>
       </div>
       <div class="card card-pad">
@@ -562,7 +604,7 @@ export function renderHome(state) {
         <div class="consent-list">
           <div class="consent-item"><span class="num">1</span><div><strong>Não é diagnóstico</strong><span>As pontuações não estabelecem diagnóstico, gravidade ou tratamento automático.</span></div></div>
           <div class="consent-item"><span class="num">2</span><div><strong>Privacidade planejada</strong><span>Na versão final, seus dados individuais serão restritos a você e à equipe de cuidado autorizada.</span></div></div>
-          <div class="consent-item"><span class="num">3</span><div><strong>Cuidado humano</strong><span>Um profissional acompanha a leitura do mapa e a construção do plano.</span></div></div>
+          <div class="consent-item"><span class="num">3</span><div><strong>Equipe multiprofissional</strong><span>Psicologia, nutrição, movimento, clínico geral e práticas integrativas, conforme sua necessidade.</span></div></div>
         </div>
         <div class="prototype-note mt-2">Demonstração com dados fictícios. A troca de visão não é um login nem uma proteção de acesso real.</div>
       </div>
@@ -601,11 +643,37 @@ export function renderConsent() {
 }
 
 export function renderAssessment(state) {
-  const step = Math.min(7, Math.max(0, state.step || 0));
-  const total = 8;
+  const step = Math.min(8, Math.max(0, state.step || 0));
+  const total = 9;
   const progress = Math.round(((step + 1) / total) * 100);
-  if (step < PILLARS.length) {
-    const pillar = PILLARS[step];
+
+  if (step === 0) {
+    const care = careAnswersOf(state);
+    const priority = state.carePriority
+      ? `<span class="pill pill-neutral">Prioridade: ${esc(priorityLabel(state.carePriority))}</span>`
+      : '';
+    return `
+      <div class="page-head">
+        <div><p class="eyebrow">Check-up de cuidado · etapa 1 de ${total}</p><h1 class="page-title">Como estão seu sono, sua alimentação e seu movimento?</h1><p class="page-sub">Três perguntas rápidas para o plano começar pelo que mais pesa no seu dia. Depois, você segue para o mapa de cuidado.</p>${priority}</div>
+        <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
+      </div>
+      <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">1 de ${total}</span></div>
+      <div class="pillar-step">
+        <div><h2>Seu check-up de cuidado</h2><p>Não existe resposta certa. Escolha o que mais se parece com as últimas duas semanas. Se quiser, preencha um exemplo para ver o plano completo.</p></div>
+        <div class="actions"><button class="btn btn-secondary btn-sm" data-action="demo-fill">Preencher exemplo</button></div>
+      </div>
+      <div class="items">
+        ${CARE_QUESTIONS.map((question) => {
+          const value = care[question.key];
+          return `<div class="item"><div class="item-top"><div class="item-text">${esc(question.question)}</div><div class="item-value" data-care-value="${question.key}">${value}</div></div><div class="item-scale"><input type="range" min="0" max="10" step="1" value="${value}" data-care="${question.key}" aria-label="${esc(question.question)}"></div><div class="scale-labels"><span>0 · ${esc(question.low)}</span><span>10 · ${esc(question.high)}</span></div></div>`;
+        }).join('')}
+      </div>
+      <div class="actions mt-2"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar para o mapa</button><button class="btn btn-ghost" data-action="demo-result">Ver resultado agora</button></div>
+    `;
+  }
+
+  if (step >= 1 && step <= PILLARS.length) {
+    const pillar = PILLARS[step - 1];
     const items = pillar.items
       .map((text, index) => {
         const id = `${pillar.key}_${index + 1}`;
@@ -636,11 +704,11 @@ export function renderAssessment(state) {
       </div>
       <div class="items">${items}</div>
       <div class="scale-legend">${SCALE.map((entry) => `<span>${entry.min}-${entry.max} · ${esc(entry.label)}</span>`).join('')}</div>
-      <div class="actions mt-2"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar para ${step === PILLARS.length - 1 ? 'segurança' : 'próxima dimensão'}</button><button class="btn btn-ghost" data-action="demo-result">Ver resultado agora</button></div>
+      <div class="actions mt-2"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar para ${step === PILLARS.length ? 'segurança' : 'próxima dimensão'}</button><button class="btn btn-ghost" data-action="demo-result">Ver resultado agora</button></div>
     `;
   }
 
-  if (step === 6) {
+  if (step === 7) {
     const question = (item) => {
       const value = Number(state.answers[item.id] || 0);
       return `
@@ -655,10 +723,10 @@ export function renderAssessment(state) {
     };
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Mapa de cuidado · etapa 7 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões da avaliação. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
+        <div><p class="eyebrow">Mapa de cuidado · etapa 8 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões da avaliação. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
         <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
       </div>
-      <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">7 de ${total}</span></div>
+      <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">8 de ${total}</span></div>
       <div class="disclaimer">Se você está em risco imediato, ligue agora para o CVV 188, SAMU 192 ou procure o serviço de emergência mais próximo. Este protótipo não é um canal de emergência.</div>
       <div class="items">${SAFETY_ITEMS.map(question).join('')}</div>
       <div class="actions mt-2"><button class="btn btn-secondary" data-action="demo-risk">Simular cenário de risco</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
@@ -667,10 +735,10 @@ export function renderAssessment(state) {
 
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Mapa de cuidado · etapa 8 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O mapeamento combina números e escuta. Estas três perguntas são opcionais e ajudam o profissional a compreender o contexto antes da primeira conversa.</p></div>
+      <div><p class="eyebrow">Mapa de cuidado · etapa 9 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O mapeamento combina números e escuta. Estas três perguntas são opcionais e ajudam o profissional a compreender o contexto antes da primeira conversa.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="finish-assessment">Concluir mapa</button></div>
     </div>
-    <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:100%"></div></div><span class="small muted">8 de ${total}</span></div>
+    <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:100%"></div></div><span class="small muted">9 de ${total}</span></div>
     <div class="grid grid-2">
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Sua história, com suas palavras</h3><p class="card-text">Não precisa ser completo. Você pode pular e conversar depois.</p></div><button class="btn btn-secondary btn-sm" data-action="demo-anamnese">Preencher exemplo</button></div>
@@ -705,12 +773,16 @@ export function renderResult(state) {
   const anamnesisDone = Object.values(state.anamnese || {}).some((value) => String(value || '').trim());
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Mapa inicial</p><h1 class="page-title">Seu mapa de cuidado está pronto.</h1><p class="page-sub">${overall === null ? 'Ainda não há uma média disponível.' : `Média geral de ${fmt(overall)}/10.`} ${anamnesisDone ? 'Sua história também foi registrada para a conversa de cuidado.' : 'Você pode complementar sua história depois, com a equipe de cuidado.'}</p></div>
+      <div><p class="eyebrow">Plano de cuidado inicial</p><h1 class="page-title">Seu plano de cuidado começa aqui.</h1><p class="page-sub">${overall === null ? 'Ainda não há uma média disponível.' : `Média geral de ${fmt(overall)}/10.`} ${anamnesisDone ? 'Sua história também foi registrada para a conversa de cuidado.' : 'Você pode complementar sua história depois, com a equipe de cuidado.'}</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="assessment">Revisar respostas</button><button class="btn btn-primary" data-route="pti">Ver meu plano de cuidado</button></div>
     </div>
+    <div class="care-front-grid">
+      ${careFronts(state, scores, 3).map((area, index) => `<article class="care-front-card"><span class="care-front-index">0${index + 1}</span><div><strong>${esc(area.title)}</strong><p>${esc(area.text)}</p><span class="pill pill-neutral">${esc(area.professional)}</span></div></article>`).join('')}
+    </div>
+    <div class="prototype-note">Sugestões iniciais de cuidado. A equipe ajusta as prioridades com você. A prevenção também faz parte: consultas, exames e acompanhamento com clínico geral.</div>
     <div class="result-grid">
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Mapa das seis dimensões</h3><p class="card-text">Quanto mais perto do centro, maior a dificuldade percebida.</p></div>${pill(riskLabel(risk), riskTone(risk))}</div>
+        <div class="card-head"><div><h3 class="card-title">Detalhes do seu mapa</h3><p class="card-text">As seis dimensões do autorrelato, como apoio para a conversa.</p></div>${pill(riskLabel(risk), riskTone(risk))}</div>
         ${radarSVG(scores)}
         <div class="score-grid mt-2">${PILLARS.map((pillar) => scoreCard(pillar, scores[pillar.key])).join('')}</div>
         ${scoreLegend()}
@@ -723,11 +795,9 @@ export function renderResult(state) {
           <div class="bars mt-2">${PILLARS.map((pillar) => barRow(pillar.short, scores[pillar.key])).join('')}</div>
         </div>
         <div class="card card-pad">
-          <div class="card-head"><div><h3 class="card-title">Indicações de cuidado</h3><p class="card-text">O PDC é construído em conjunto, não imposto pelo sistema.</p></div></div>
-          <div class="consent-list">
-            ${careIndications(4).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
-          </div>
-          <div class="actions mt-2"><button class="btn btn-primary" data-route="pti">Abrir plano de cuidado</button><button class="btn btn-secondary" data-route="network">Ver rede de cuidado</button></div>
+          <div class="card-head"><div><h3 class="card-title">Sua equipe de cuidado</h3><p class="card-text">Psicologia, nutrição, movimento e clínico geral na mesma rede.</p></div>${pill('Multiprofissional', 'good')}</div>
+          ${teamMini()}
+          <div class="actions mt-2"><button class="btn btn-primary" data-route="pti">Abrir plano de cuidado</button></div>
         </div>
       </div>
     </div>
@@ -743,6 +813,16 @@ export function renderCarePlan(state) {
       <div><p class="eyebrow">Plano de Cuidado Individual</p><h1 class="page-title">Um plano feito para conversar, não para cumprir.</h1><p class="page-sub">O PDC organiza objetivos, estratégias e ações entre encontros. Ele é construído pela equipe de cuidado com a pessoa e revisado ao longo do processo.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="result">Voltar ao mapa</button><button class="btn btn-primary" data-route="network">Falar com profissional</button></div>
     </div>
+    <div class="card card-pad">
+      <div class="card-head"><div><h3 class="card-title">O que você quer cuidar primeiro?</h3><p class="card-text">A prioridade organiza as sugestões. Você pode mudar quando quiser.</p></div>${state.carePriority ? pill(`Prioridade: ${priorityLabel(state.carePriority)}`, 'neutral') : ''}</div>
+      <div class="actions">
+        ${CARE_PRIORITY_OPTIONS.map((option) => `<button class="btn ${state.carePriority === option.key ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="care-priority" data-value="${option.key}" aria-pressed="${state.carePriority === option.key}">${option.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="care-front-grid">
+      ${careFronts(state, scores, 3).map((area, index) => `<article class="care-front-card"><span class="care-front-index">0${index + 1}</span><div><strong>${esc(area.title)}</strong><p>${esc(area.text)}</p><span class="pill pill-neutral">${esc(area.professional)}</span></div></article>`).join('')}
+    </div>
+    <div class="card-head"><div><h3 class="card-title">Aprofundando o seu plano</h3><p class="card-text">Os temas que mais apareceram no seu mapa.</p></div></div>
     <div class="pti-grid">
       ${plans.length ? plans.map((plan) => `
         <article class="pti-card">
@@ -763,19 +843,19 @@ export function renderCarePlan(state) {
     <div class="card card-pad mt-2">
       <div class="card-head"><div><h3 class="card-title">Outras indicações de cuidado</h3><p class="card-text">O PDC não é só terapia. A equipe pode combinar diferentes frentes.</p></div>${pill('Multiprofissional', 'good')}</div>
       <div class="consent-list">
-        ${careIndications(5).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
+        ${careIndications(state, scores, 6).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
       </div>
     </div>
     <div class="grid grid-2">
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Conteúdos para o caminho</h3><p class="card-text">Psicoeducação curta, escolhida a partir do seu mapa.</p></div>${pill('Academy', 'neutral')}</div>
+        <div class="card-head"><div><h3 class="card-title">Conteúdos práticos de cuidado</h3><p class="card-text">Sono, alimentação, movimento, prevenção e emoções.</p></div>${pill('Academy', 'neutral')}</div>
         <div class="consent-list">
-          ${CONTENT.slice(0, 3).map((item) => `<div class="consent-item"><span class="num">${item.minutes}′</span><div><strong>${esc(item.title)}</strong><span>${esc(item.description)}</span></div></div>`).join('')}
+          ${CONTENT.slice(0, 4).map((item) => `<div class="consent-item"><span class="num">${item.minutes}′</span><div><strong>${esc(item.title)}</strong><span>${esc(item.description)}</span></div></div>`).join('')}
         </div>
       </div>
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Sua rede de cuidado</h3><p class="card-text">Psicologia, nutrição, movimento e práticas integrativas, conforme sua necessidade.</p></div>${pill('Omint', 'good')}</div>
-        ${proCard(PROFESSIONALS[0])}
+        <div class="card-head"><div><h3 class="card-title">Sua equipe de cuidado</h3><p class="card-text">Psicologia, nutrição, movimento e clínico geral na mesma rede.</p></div>${pill('Multiprofissional', 'good')}</div>
+        ${teamMini()}
       </div>
     </div>
     <div class="disclaimer">Este PDC é um exemplo demonstrativo. O plano real é construído em conjunto com a equipe de cuidado, respeitando o ritmo e as necessidades de cada pessoa.</div>
@@ -784,10 +864,14 @@ export function renderCarePlan(state) {
 
 export function renderNetwork(state) {
   const filters = { query: '', specialty: 'todas', mode: 'todas', ...(state.networkFilters || {}) };
-  const professionals = filterProfessionals(PROFESSIONALS, filters);
+  const professionals = filterProfessionals(PROFESSIONALS, filters).sort((a, b) => {
+    const orderA = CARE_TEAM_ORDER.indexOf(a.id);
+    const orderB = CARE_TEAM_ORDER.indexOf(b.id);
+    return (orderA === -1 ? 99 : orderA) - (orderB === -1 ? 99 : orderB);
+  });
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Rede de cuidado Omint</p><h1 class="page-title">Continuar o cuidado com quem faz sentido.</h1><p class="page-sub">Profissionais de saúde da rede Omint. Neste protótipo, os contatos e a agenda são demonstrativos; nenhum agendamento real é feito.</p></div>
+      <div><p class="eyebrow">Rede de cuidado Omint</p><h1 class="page-title">Continuar o cuidado com quem faz sentido.</h1><p class="page-sub">Psicologia, nutrição, movimento, clínico geral e práticas integrativas. Neste protótipo, os contatos e a agenda são demonstrativos; nenhum agendamento real é feito.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="pti">Voltar ao PDC</button><button class="btn btn-primary" data-action="toast" data-message="A rede real será configurada pela Omint.">Como funciona</button></div>
     </div>
     <div class="card card-pad">
@@ -797,7 +881,7 @@ export function renderNetwork(state) {
         <label class="filter-field"><span>Modalidade</span><select data-filter-select="network-mode"><option value="todas" ${filters.mode === 'todas' ? 'selected' : ''}>Todas as modalidades</option><option value="online" ${filters.mode === 'online' ? 'selected' : ''}>Online</option><option value="presencial" ${filters.mode === 'presencial' ? 'selected' : ''}>Presencial</option></select></label>
       </div>
       <div class="actions filter-pills" role="group" aria-label="Especialidade">
-        ${['todas', 'psicologia', 'nutricao', 'movimento', 'integrativo'].map((key) => `<button class="btn ${filters.specialty === key ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="filter-specialty" data-value="${key}" aria-pressed="${filters.specialty === key}">${key === 'todas' ? 'Todas' : key === 'psicologia' ? 'Psicologia' : key === 'nutricao' ? 'Nutrição' : key === 'movimento' ? 'Movimento' : 'Integrativo'}</button>`).join('')}
+        ${['todas', 'psicologia', 'nutricao', 'movimento', 'clinico', 'integrativo'].map((key) => `<button class="btn ${filters.specialty === key ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="filter-specialty" data-value="${key}" aria-pressed="${filters.specialty === key}">${key === 'todas' ? 'Todas' : key === 'psicologia' ? 'Psicologia' : key === 'nutricao' ? 'Nutrição' : key === 'movimento' ? 'Movimento' : key === 'clinico' ? 'Clínico geral' : 'Integrativo'}</button>`).join('')}
       </div>
       <p class="filter-summary" aria-live="polite">${professionals.length} ${professionals.length === 1 ? 'profissional encontrado' : 'profissionais encontrados'}.</p>
     </div>
@@ -841,7 +925,7 @@ export function renderDiary(state) {
   const entries = state.diary.length ? state.diary : CASES[0].diary;
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Diário emocional</p><h1 class="page-title">Registrar também é cuidar.</h1><p class="page-sub">Um espaço privado entre encontros. Neste protótipo, os registros ficam apenas no seu navegador e não são enviados a ninguém.</p></div>
+      <div><p class="eyebrow">Diário de cuidado</p><h1 class="page-title">Registrar também é cuidar.</h1><p class="page-sub">Um espaço privado entre encontros. Neste protótipo, os registros ficam apenas no seu navegador e não são enviados a ninguém.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="evolution">Voltar à evolução</button></div>
     </div>
     <div class="diary-grid">
@@ -985,7 +1069,7 @@ export function renderAdmin(state) {
     ['map', 'Método de mapeamento', 'Seis dimensões, 30 itens e escala 0 a 10.'],
     ['safety', 'Checagem de segurança', 'Duas perguntas e protocolo de risco.'],
     ['anamnese', 'História de vida', 'Sete dimensões qualitativas para a escuta.'],
-    ['diary', 'Diário emocional', 'Registro entre encontros, visível à equipe de cuidado.'],
+    ['diary', 'Diário de cuidado', 'Registro entre encontros, visível à equipe de cuidado.'],
     ['ai', 'Assistente de cuidado', 'Síntese para revisão do profissional, sem diagnóstico.'],
     ['academy', 'Academy', 'Conteúdos de psicoeducação recomendados pelo PDC.'],
   ];
