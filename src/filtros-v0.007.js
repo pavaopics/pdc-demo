@@ -1,4 +1,4 @@
-import { COMPANIES, COMPANY_REPORTS, PILLARS, REPORT_PERIODS } from './data-v0.005.js';
+import { COMPANIES, COMPANY_REPORTS, PILLARS, REPORT_PERIODS } from './data-v0.007.js';
 
 export const normalizeSearch = (value) => String(value ?? '')
   .normalize('NFD')
@@ -79,7 +79,7 @@ export function companyDashboard(companyId = 'all', requestedPeriod = '90d') {
       { label: 'Convidados', value: totals.elegiveis },
       { label: 'Iniciaram', value: totals.iniciaram },
       { label: 'Concluíram', value: totals.responderam },
-      { label: 'Com PTI ativo', value: totals.ptiAtivo },
+      { label: 'Com PDC ativo', value: totals.ptiAtivo },
       { label: 'Reavaliaram', value: totals.reavaliacao },
     ],
   };

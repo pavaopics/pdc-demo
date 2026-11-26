@@ -5,7 +5,7 @@ import {
   DEMO_ANSWERS,
   DEMO_RISK_ANSWERS,
   DEMO_ANAMNESE_ANSWERS,
-} from './data-v0.006.js';
+} from './data-v0.007.js';
 
 import {
   navHTML,
@@ -14,7 +14,7 @@ import {
   renderConsent,
   renderAssessment,
   renderResult,
-  renderPTI,
+  renderCarePlan,
   renderNetwork,
   renderEvolution,
   renderDiary,
@@ -23,9 +23,9 @@ import {
   renderAdmin,
   modalProfessional,
   modalRisk,
-} from './render-v0.006.js';
+} from './render-v0.007.js';
 
-import { filterClinicalCases } from './filtros-v0.005.js';
+import { filterClinicalCases } from './filtros-v0.007.js';
 
 import {
   PERSPECTIVES,
@@ -33,8 +33,8 @@ import {
   perspectiveSwitcherHTML,
 } from './perspectivas-v0.003.js';
 
-const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.006';
-const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
+const STORAGE_KEY = 'sipclick-avaliacao-psico-v0.007';
+const PREVIOUS_STORAGE_KEYS = ['sipclick-avaliacao-psico-v0.006', 'sipclick-avaliacao-psico-v0.005', 'sipclick-avaliacao-psico-v0.004', 'sipclick-avaliacao-psico-v0.003', 'sipclick-avaliacao-psico-v0.002'];
 
 const CLINIC_FILTERS = { query: '', risk: 'todos', status: 'todos', company: 'todas' };
 const NETWORK_FILTERS = { query: '', specialty: 'todas', mode: 'todas' };
@@ -174,7 +174,7 @@ const viewFor = (route) => {
     case 'result':
       return renderResult(state);
     case 'pti':
-      return renderPTI(state);
+      return renderCarePlan(state);
     case 'network':
       return renderNetwork(state);
     case 'evolution':
@@ -485,10 +485,10 @@ document.addEventListener('click', (event) => {
       break;
     case 'save-formulation':
       captureFormulation();
-      toast('Rascunho clínico salvo na demonstração.');
+      toast('Rascunho de cuidado salvo na demonstração.');
       break;
     case 'save-note':
-      toast('Observação clínica salva na demonstração.');
+      toast('Observação do atendimento salva na demonstração.');
       break;
     case 'generate-ai':
       toast('Síntese atualizada para revisão (demonstração).');
@@ -618,4 +618,4 @@ const boot = () => {
 
 boot();
 
-console.log(`${BRAND.product} v0.006 · demo PDC · dados fictícios`);
+console.log(`${BRAND.product} v0.007 · demo PDC · dados fictícios`);

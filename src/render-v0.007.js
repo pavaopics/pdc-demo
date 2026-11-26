@@ -13,32 +13,32 @@ import {
   DEMO_ANAMNESE,
   DEMO_ANAMNESE_QUESTIONS,
   REPORT_PERIODS,
-} from './data-v0.006.js';
+} from './data-v0.007.js';
 
-import { companyDashboard, filterClinicalCases, filterProfessionals, scoreTone } from './filtros-v0.005.js';
+import { companyDashboard, filterClinicalCases, filterProfessionals, scoreTone } from './filtros-v0.007.js';
 
 const TITLES = {
   home: ['Visão geral', 'MAP · Mapeamento e Acompanhamento Psicológico'],
   consent: ['Consentimento', 'Transparência antes da primeira resposta'],
-  assessment: ['Mapa psicológico', 'Seis dimensões do funcionamento psicológico'],
-  result: ['Meu resultado', 'Mapa inicial e leitura para conversa clínica'],
-  pti: ['Plano terapêutico', 'PTI construído em conjunto com o psicólogo'],
+  assessment: ['Mapa de cuidado', 'Seis dimensões do funcionamento e necessidades'],
+  result: ['Meu resultado', 'Mapa inicial e leitura para conversa de cuidado'],
+  pti: ['Plano de cuidado', 'PDC construído em conjunto com a equipe de cuidado'],
   network: ['Rede de cuidado', 'Profissionais da Omint para continuar o cuidado'],
   evolution: ['Evolução', 'Comparação longitudinal do autorrelato'],
-  diary: ['Diário emocional', 'Registro entre sessões'],
-  clinician: ['Painel clínico', 'Casos, risco e acompanhamento terapêutico'],
+  diary: ['Diário emocional', 'Registro entre encontros'],
+  clinician: ['Painel de cuidado', 'Casos, risco e acompanhamento de cuidado'],
   omint: ['Painel Omint', 'Indicadores agregados e proteção individual'],
   admin: ['Configuração', 'Marca, método, privacidade e rede'],
 };
 
-const PTI_TEMPLATES = {
+const CARE_TEMPLATES = {
   identidade: {
     difficulty: 'Dependência da aprovação externa e autocrítica.',
     objective: 'Desenvolver maior autonomia e reconhecimento do próprio valor.',
     strategy: 'Explorar a história dos vínculos e as crenças sobre valor pessoal.',
     action: 'Registrar situações em que buscou aprovação e identificar suas necessidades.',
     indicator: 'Maior capacidade de tomar decisões alinhadas aos próprios valores.',
-    review: 'Após quatro sessões, conforme necessidade clínica.',
+    review: 'Após quatro encontros, conforme necessidade.',
   },
   emocional: {
     difficulty: 'Dificuldade de reconhecer e expressar o que sente sem se justificar.',
@@ -46,7 +46,7 @@ const PTI_TEMPLATES = {
     strategy: 'Prática de nomeação emocional e exploração de situações gatilho.',
     action: 'Anotar três momentos do dia e nomear a emoção presente em cada um.',
     indicator: 'Aumento do vocabulário emocional e menos explosões ou silêncios.',
-    review: 'Após quatro sessões.',
+    review: 'Após quatro encontros.',
   },
   cognitivo: {
     difficulty: 'Autocrítica intensa e leitura rígida das situações.',
@@ -54,7 +54,7 @@ const PTI_TEMPLATES = {
     strategy: 'Identificar pensamentos automáticos e testar leituras alternativas.',
     action: 'Registrar um pensamento difícil por dia e escrever uma interpretação alternativa.',
     indicator: 'Mais flexibilidade cognitiva e menos autocrítica paralisante.',
-    review: 'Após quatro sessões.',
+    review: 'Após quatro encontros.',
   },
   relacionamentos: {
     difficulty: 'Dificuldade de sustentar limites e expressar necessidades nos vínculos.',
@@ -62,7 +62,7 @@ const PTI_TEMPLATES = {
     strategy: 'Mapear padrões relacionais e ensaiar pedidos e limites pequenos.',
     action: 'Escolher uma situação da semana para dizer não com respeito e registrar o efeito.',
     indicator: 'Menos culpa ao colocar limites e mais clareza nas necessidades.',
-    review: 'Após quatro sessões.',
+    review: 'Após quatro encontros.',
   },
   comportamental: {
     difficulty: 'Rotina desorganizada e evitação de situações desconfortáveis.',
@@ -70,7 +70,7 @@ const PTI_TEMPLATES = {
     strategy: 'Dividir mudanças em passos pequenos e observar o que funciona.',
     action: 'Escolher uma ação de dois minutos por dia e registrar a constância.',
     indicator: 'Aumento da constância e menor paralisação diante do desconforto.',
-    review: 'Após quatro sessões.',
+    review: 'Após quatro encontros.',
   },
   recursos: {
     difficulty: 'Dificuldade de reconhecer e mobilizar recursos pessoais e sociais.',
@@ -78,9 +78,19 @@ const PTI_TEMPLATES = {
     strategy: 'Mapear apoios disponíveis e praticar pedidos de ajuda.',
     action: 'Listar três pessoas ou espaços a quem pode pedir ajuda e escolher um para contatar.',
     indicator: 'Maior uso da rede de apoio e sensação de amparo.',
-    review: 'Após quatro sessões.',
+    review: 'Após quatro encontros.',
   },
 };
+
+const CARE_INDICATIONS = [
+  { title: 'Saúde mental', professional: 'Psicologia', text: 'Apoio para emoções, ansiedade, sobrecarga e momentos difíceis.' },
+  { title: 'Sono e rotina', professional: 'Psicologia ou terapia do sono', text: 'Ajustes de descanso, pausas e organização da rotina.' },
+  { title: 'Alimentação', professional: 'Nutrição', text: 'Orientação alimentar possível para mais energia e estabilidade no dia.' },
+  { title: 'Movimento', professional: 'Educação física', text: 'Plano de movimento gradual, respeitando seu condicionamento.' },
+  { title: 'Práticas integrativas', professional: 'Terapeuta integrativo', text: 'Respiração, relaxamento e práticas complementares de cuidado.' },
+];
+
+const careIndications = (limit = 5) => CARE_INDICATIONS.slice(0, limit);
 
 const MATRIX_LABELS = {
   'altos-baixo': 'Manutenção do bem-estar',
@@ -91,7 +101,7 @@ const MATRIX_LABELS = {
   'medios-alto': 'Intervenção prioritária',
   'baixos-baixo': 'Ampliação de recursos',
   'baixos-moderado': 'Suporte ampliado',
-  'baixos-alto': 'Avaliação clínica prioritária',
+  'baixos-alto': 'Avaliação prioritária',
 };
 
 const esc = (value) =>
@@ -153,7 +163,7 @@ export function riskTone(risk) {
 
 export function riskLabel(risk) {
   if (risk === 'alto') return 'Risco alto';
-  if (risk === 'moderado') return 'Atenção clínica';
+  if (risk === 'moderado') return 'Atenção';
   if (risk === 'pendente') return 'Sem dados';
   return 'Sem alerta';
 }
@@ -180,16 +190,16 @@ export function navHTML(route, perspective = 'colaborador', clinicianTab = 'mapa
   if (perspective === 'clinica') {
     return `
       <div class="nav-group">
-        <p class="nav-label">Visão clínica</p>
-        ${navItem('clinician', 'Painel clínico', clinicianTab === 'mapa')}
+        <p class="nav-label">Visão da equipe</p>
+        ${navItem('clinician', 'Painel de cuidado', clinicianTab === 'mapa')}
       </div>
       <div class="nav-group">
         <p class="nav-label">Caso selecionado</p>
         ${navButton('case-tab', 'tab', 'historia', 'História de vida', clinicianTab === 'historia')}
-        ${navButton('case-tab', 'tab', 'formulacao', 'Formulação clínica', clinicianTab === 'formulacao')}
-        ${navButton('case-tab', 'tab', 'pti', 'Plano terapêutico', clinicianTab === 'pti')}
+        ${navButton('case-tab', 'tab', 'formulacao', 'Formulação do cuidado', clinicianTab === 'formulacao')}
+        ${navButton('case-tab', 'tab', 'pti', 'Plano de cuidado', clinicianTab === 'pti')}
         ${navButton('case-tab', 'tab', 'evolucao', 'Evolução', clinicianTab === 'evolucao')}
-        ${navButton('case-tab', 'tab', 'ia', 'Assistente IA', clinicianTab === 'ia')}
+        ${navButton('case-tab', 'tab', 'ia', 'Assistente de cuidado', clinicianTab === 'ia')}
       </div>
     `;
   }
@@ -216,7 +226,7 @@ export function navHTML(route, perspective = 'colaborador', clinicianTab = 'mapa
       <p class="nav-label">Minha jornada</p>
       ${navItem('home', 'Início', route === 'home')}
       ${navItem('consent', 'Consentimento', route === 'consent')}
-      ${navItem('assessment', 'Mapa psicológico', route === 'assessment')}
+      ${navItem('assessment', 'Mapa de cuidado', route === 'assessment')}
       ${navItem('result', 'Meu resultado', route === 'result')}
       ${navItem('pti', 'Meu plano', route === 'pti')}
       ${navItem('network', 'Rede de cuidado', route === 'network')}
@@ -303,20 +313,20 @@ const readingText = (scores) => {
     .filter((pillar) => typeof scores[pillar.key] === 'number' && Number.isFinite(scores[pillar.key]))
     .sort((a, b) => scores[a.key] - scores[b.key]);
   if (!ordered.length) return 'Ainda não há respostas suficientes para uma leitura das dimensões.';
-  if (ordered.length === 1) return `A dimensão respondida foi ${ordered[0].name} (${fmt(scores[ordered[0].key])}). A leitura deve ser conversada com o profissional.`;
+  if (ordered.length === 1) return `A dimensão respondida foi ${ordered[0].name} (${fmt(scores[ordered[0].key])}). A leitura deve ser conversada com a equipe de cuidado.`;
   const lowest = ordered.slice(0, 3).map((pillar) => `${pillar.name} (${fmt(scores[pillar.key])})`);
   const highest = ordered[ordered.length - 1];
-  return `As dimensões com maior dificuldade percebida são ${lowest.join(', ')}. ${highest.name} aparece como recurso mais preservado (${fmt(scores[highest.key])}). Esses são temas possíveis para investigação clínica, não conclusões automáticas.`;
+  return `As dimensões com maior dificuldade percebida são ${lowest.join(', ')}. ${highest.name} aparece como recurso mais preservado (${fmt(scores[highest.key])}). Esses são temas possíveis para conversa e cuidado, não conclusões automáticas.`;
 };
 
-const ptiFor = (scores) => {
+const carePlanFor = (scores) => {
   const ordered = [...PILLARS]
     .filter((pillar) => typeof scores[pillar.key] === 'number' && Number.isFinite(scores[pillar.key]))
     .sort((a, b) => scores[a.key] - scores[b.key]);
   return ordered.slice(0, 2).map((pillar) => ({
     pillar,
     score: scores[pillar.key],
-    template: PTI_TEMPLATES[pillar.key] || PTI_TEMPLATES.emocional,
+    template: CARE_TEMPLATES[pillar.key] || CARE_TEMPLATES.emocional,
   }));
 };
 
@@ -326,7 +336,7 @@ const scoreLegend = () => `
     <span><i class="legend-dot tone-warn"></i>4 a 6,9 · atenção</span>
     <span><i class="legend-dot tone-good"></i>7 a 10 · percepção positiva</span>
   </div>
-  <p class="range-note">Faixas visuais demonstrativas. Não determinam risco clínico nem diagnóstico.</p>
+  <p class="range-note">Faixas visuais demonstrativas. Não determinam risco nem diagnóstico.</p>
 `;
 
 const barRow = (label, value, max = 10, tone = scoreTone(value), suffix = '') => `
@@ -404,9 +414,9 @@ const caseTabs = (state) => {
     ['mapa', 'Mapa'],
     ['historia', 'História'],
     ['formulacao', 'Formulação'],
-    ['pti', 'PTI'],
+    ['pti', 'PDC'],
     ['evolucao', 'Evolução'],
-    ['ia', 'Assistente IA'],
+    ['ia', 'Assistente de cuidado'],
   ];
   return `<div class="tabs">${tabs
     .map(
@@ -426,11 +436,11 @@ const caseTabContent = (state, item) => {
   if (state.clinicianTab === 'formulacao') {
     return `
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Formulação clínica</h3><p class="card-text">Integração das informações e hipóteses para investigação. Não é diagnóstico automático.</p></div>${pill('Rascunho clínico', 'neutral')}</div>
-        <textarea class="note-box" data-formulation="${item.id}" aria-label="Formulação clínica">${esc(state.formulations?.[item.id] ?? item.formulation)}</textarea>
+        <div class="card-head"><div><h3 class="card-title">Formulação do cuidado</h3><p class="card-text">Integração das informações e hipóteses de cuidado. Não é diagnóstico automático.</p></div>${pill('Rascunho de cuidado', 'neutral')}</div>
+        <textarea class="note-box" data-formulation="${item.id}" aria-label="Formulação do cuidado">${esc(state.formulations?.[item.id] ?? item.formulation)}</textarea>
         <div class="actions mt-2"><button class="btn btn-primary btn-sm" data-action="save-formulation">Salvar rascunho</button><button class="btn btn-secondary btn-sm" data-action="toast" data-message="Observação registrada na demonstração.">Registrar observação</button></div>
       </div>
-      <div class="disclaimer mt-2">A formulação é uma hipótese de trabalho do psicólogo, construída com o paciente. Ela não substitui avaliação clínica, supervisão ou julgamento profissional.</div>
+      <div class="disclaimer mt-2">A formulação é uma hipótese de trabalho do profissional, construída com a pessoa. Ela não substitui avaliação, supervisão ou julgamento profissional.</div>
     `;
   }
   if (state.clinicianTab === 'pti') {
@@ -439,19 +449,25 @@ const caseTabContent = (state, item) => {
         (plan) => `
         <article class="pti-card">
           <div class="pti-dim">${esc(plan.dimension)}</div>
-          <h3>Plano terapêutico individual</h3>
+          <h3>Plano de cuidado individual</h3>
           <div class="pti-meta">
             <div><span>Dificuldade relatada</span><strong>${esc(plan.difficulty)}</strong></div>
-            <div><span>Objetivo terapêutico</span><strong>${esc(plan.objective)}</strong></div>
-            <div><span>Estratégia clínica</span><strong>${esc(plan.strategy)}</strong></div>
-            <div><span>Ação entre sessões</span><strong>${esc(plan.action)}</strong></div>
+            <div><span>Objetivo de cuidado</span><strong>${esc(plan.objective)}</strong></div>
+            <div><span>Estratégia de cuidado</span><strong>${esc(plan.strategy)}</strong></div>
+            <div><span>Ação entre encontros</span><strong>${esc(plan.action)}</strong></div>
             <div><span>Indicador de evolução</span><strong>${esc(plan.indicator)}</strong></div>
             <div><span>Revisão</span><strong>${esc(plan.review)}</strong></div>
           </div>
         </article>
       `,
       )
-      .join('')}</div>`;
+      .join('')}</div>
+      <div class="card card-pad mt-2">
+        <div class="card-head"><div><h3 class="card-title">Outras indicações de cuidado</h3><p class="card-text">A equipe pode combinar diferentes frentes além da terapia.</p></div>${pill('Multiprofissional', 'good')}</div>
+        <div class="consent-list">
+          ${careIndications(5).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
+        </div>
+      </div>`;
   }
   if (state.clinicianTab === 'evolucao') {
     return `
@@ -460,8 +476,8 @@ const caseTabContent = (state, item) => {
         const series = evolutionSeries(pillar.key, current);
         return `<div class="spark-card"><h4>${esc(pillar.name)}</h4><div class="spark-meta"><strong>${fmt(current)}</strong><span>de 10</span></div>${sparkSVG(series, pillar.color)}</div>`;
       }).join('')}</div>
-      <div class="disclaimer mt-2">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora clínica.</div>
-      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Diário emocional</h3><p class="card-text">Registros entre sessões enviados pelo paciente.</p></div></div>${item.diary
+      <div class="disclaimer mt-2">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora.</div>
+      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Diário emocional</h3><p class="card-text">Registros entre encontros enviados pela pessoa.</p></div></div>${item.diary
         .map(
           (entry) => `<div class="diary-entry mt-1"><div class="diary-entry-top"><strong>${esc(entry.date)}</strong>${moodDots(entry.mood)}</div><p>${esc(entry.note)}</p></div>`,
         )
@@ -471,12 +487,12 @@ const caseTabContent = (state, item) => {
   if (state.clinicianTab === 'ia') {
     return `
       <div class="ai-box">
-        <h3>Assistente clínico · organização para revisão</h3>
+        <h3>Assistente de cuidado · organização para revisão</h3>
         <p>${esc(item.aiSummary)}</p>
-        <div class="ai-disclaimer">Rascunho gerado para revisão do psicólogo. A IA não diagnostica, não interpreta traumas como fatos e não define tratamento. A decisão clínica é humana.</div>
+        <div class="ai-disclaimer">Rascunho gerado para revisão do profissional. A IA não diagnostica, não interpreta traumas como fatos e não define tratamento. A decisão é humana.</div>
         <div class="actions mt-2"><button class="btn btn-primary btn-sm" data-action="generate-ai">Gerar nova síntese</button><button class="btn btn-secondary btn-sm" data-action="toast" data-message="Síntese enviada para a supervisão (demonstração).">Enviar para supervisão</button></div>
       </div>
-      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Observação clínica</h3><p class="card-text">Registro privado do psicólogo.</p></div></div><textarea class="note-box" data-note="${item.id}" placeholder="Escreva uma observação da sessão..."></textarea><div class="actions mt-2"><button class="btn btn-primary btn-sm" data-action="save-note">Salvar observação</button></div></div>
+      <div class="card card-pad mt-2"><div class="card-head"><div><h3 class="card-title">Observação do profissional</h3><p class="card-text">Registro privado do profissional.</p></div></div><textarea class="note-box" data-note="${item.id}" placeholder="Escreva uma observação do encontro..."></textarea><div class="actions mt-2"><button class="btn btn-primary btn-sm" data-action="save-note">Salvar observação</button></div></div>
     `;
   }
   return `
@@ -486,7 +502,7 @@ const caseTabContent = (state, item) => {
         ${radarSVG(item.scores)}
       </div>
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Leitura para a sessão</h3><p class="card-text">Temas possíveis de investigação, não conclusões.</p></div></div>
+        <div class="card-head"><div><h3 class="card-title">Leitura para o cuidado</h3><p class="card-text">Temas para conversa e cuidado, não diagnóstico.</p></div></div>
         <div class="bars">${PILLARS.map((pillar) => barRow(pillar.name, item.scores[pillar.key])).join('')}</div>
         ${scoreLegend()}
         <div class="disclaimer mt-2">${esc(readingText(item.scores))}</div>
@@ -494,7 +510,7 @@ const caseTabContent = (state, item) => {
     </div>
     ${item.safety ? `<div class="risk-alert mt-2"><h3>Risco positivo registrado</h3><p>Este caso exige contato humano prioritário e avaliação específica de risco. A matriz de necessidades não substitui esse protocolo.</p><div class="actions"><button class="btn btn-danger btn-sm" data-action="show-risk-protocol">Ver protocolo de risco</button></div></div>` : ''}
     <div class="card card-pad mt-2">
-      <div class="card-head"><div><h3 class="card-title">Matriz de necessidades terapêuticas</h3><p class="card-text">Organiza cuidado e recursos. Não é escala diagnóstica nem protocolo de risco.</p></div></div>
+      <div class="card-head"><div><h3 class="card-title">Matriz de necessidades de cuidado</h3><p class="card-text">Organiza cuidado e recursos. Não é escala diagnóstica nem protocolo de risco.</p></div></div>
       ${matrixHTML(item.impact, item.resources)}
       <div class="disclaimer mt-2">Situações de risco, violência ou comprometimento grave do funcionamento exigem avaliação específica, independentemente da posição na matriz.</div>
     </div>
@@ -508,7 +524,7 @@ export function renderHome(state) {
         <div>
           <span class="hero-kicker">Seu espaço de cuidado · Omint</span>
           <h1>Um espaço para olhar para você.</h1>
-          <p>Conheça melhor suas emoções, relações e recursos pessoais. A partir do seu mapa, você e seu psicólogo podem construir um caminho de cuidado no seu ritmo.</p>
+          <p>Conheça melhor suas emoções, relações e recursos pessoais. A partir do seu mapa, você e a equipe de cuidado podem construir um caminho de cuidado no seu ritmo.</p>
           <div class="hero-actions">
             <button class="btn btn-primary" data-route="consent">Começar minha jornada</button>
             <button class="btn btn-secondary" data-route="result">Ver resultado de exemplo</button>
@@ -545,7 +561,7 @@ export function renderHome(state) {
         <div class="card-head"><div><h3 class="card-title">Cuidado, privacidade e confiança</h3><p class="card-text">Uma proposta de acompanhamento centrada na pessoa.</p></div>${pill('Supervisão humana', 'good')}</div>
         <div class="consent-list">
           <div class="consent-item"><span class="num">1</span><div><strong>Não é diagnóstico</strong><span>As pontuações não estabelecem diagnóstico, gravidade ou tratamento automático.</span></div></div>
-          <div class="consent-item"><span class="num">2</span><div><strong>Privacidade planejada</strong><span>Na versão final, seus dados individuais serão restritos a você e à equipe clínica autorizada.</span></div></div>
+          <div class="consent-item"><span class="num">2</span><div><strong>Privacidade planejada</strong><span>Na versão final, seus dados individuais serão restritos a você e à equipe de cuidado autorizada.</span></div></div>
           <div class="consent-item"><span class="num">3</span><div><strong>Cuidado humano</strong><span>Um profissional acompanha a leitura do mapa e a construção do plano.</span></div></div>
         </div>
         <div class="prototype-note mt-2">Demonstração com dados fictícios. A troca de visão não é um login nem uma proteção de acesso real.</div>
@@ -568,16 +584,16 @@ export function renderConsent() {
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">O que você precisa saber</h3><p class="card-text">Textos curtos, em linguagem clara, antes da primeira resposta.</p></div></div>
         <div class="consent-list">
-          <div class="consent-item"><span class="num">1</span><div><strong>Para que serve</strong><span>Organizar a compreensão do seu funcionamento psicológico, apoiar a conversa clínica e acompanhar sua evolução. Não é diagnóstico.</span></div></div>
-          <div class="consent-item"><span class="num">2</span><div><strong>Quem vê</strong><span>Você e a equipe clínica autorizada da Omint. Sua empresa vê apenas números agregados, sem nome, resposta ou dimensão individual.</span></div></div>
+          <div class="consent-item"><span class="num">1</span><div><strong>Para que serve</strong><span>Organizar a compreensão do seu funcionamento e necessidades, apoiar a conversa de cuidado e acompanhar sua evolução. Não é diagnóstico.</span></div></div>
+          <div class="consent-item"><span class="num">2</span><div><strong>Quem vê</strong><span>Você e a equipe de cuidado autorizada da Omint. Sua empresa vê apenas números agregados, sem nome, resposta ou dimensão individual.</span></div></div>
           <div class="consent-item"><span class="num">3</span><div><strong>Por quanto tempo</strong><span>O prazo de guarda e a política de retenção serão definidos com a Omint. Você poderá solicitar acesso, correção e exclusão.</span></div></div>
           <div class="consent-item"><span class="num">4</span><div><strong>Seu direito</strong><span>Você pode pular perguntas, interromper a qualquer momento e revogar o consentimento. Em situação de risco, o protocolo de cuidado é acionado.</span></div></div>
         </div>
       </div>
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Consentimento</h3><p class="card-text">Leia e marque o aceite para seguir.</p></div>${pill('LGPD', 'neutral')}</div>
-        <label class="check-row"><input type="checkbox" id="consent-check"><span>Li e concordo com o uso das minhas respostas para mapeamento psicológico e acompanhamento clínico, nos termos acima. Entendo que este é um protótipo demonstrativo.</span></label>
-        <div class="disclaimer mt-2">Este protótipo não substitui avaliação psicológica, diagnóstico ou tratamento. Em caso de risco imediato, procure ajuda: CVV 188, SAMU 192 ou emergência local.</div>
+        <label class="check-row"><input type="checkbox" id="consent-check"><span>Li e concordo com o uso das minhas respostas para mapeamento de cuidado e acompanhamento de cuidado, nos termos acima. Entendo que este é um protótipo demonstrativo.</span></label>
+        <div class="disclaimer mt-2">Este protótipo não substitui avaliação de saúde, diagnóstico ou tratamento. Em caso de risco imediato, procure ajuda: CVV 188, SAMU 192 ou emergência local.</div>
         <div class="actions mt-2"><button class="btn btn-primary" data-action="start-assessment">Continuar para o mapa</button></div>
       </div>
     </div>
@@ -610,7 +626,7 @@ export function renderAssessment(state) {
       .join('');
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Mapa psicológico · etapa ${step + 1} de ${total}</p><h1 class="page-title">${esc(pillar.name)}</h1><p class="page-sub">${esc(pillar.description)} Considere as últimas duas semanas. Não existe resposta certa; existe a sua percepção.</p></div>
+        <div><p class="eyebrow">Mapa de cuidado · etapa ${step + 1} de ${total}</p><h1 class="page-title">${esc(pillar.name)}</h1><p class="page-sub">${esc(pillar.description)} Considere as últimas duas semanas. Não existe resposta certa; existe a sua percepção.</p></div>
         <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
       </div>
       <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">${step + 1} de ${total}</span></div>
@@ -639,7 +655,7 @@ export function renderAssessment(state) {
     };
     return `
       <div class="page-head">
-        <div><p class="eyebrow">Mapa psicológico · etapa 7 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões do MAP. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
+        <div><p class="eyebrow">Mapa de cuidado · etapa 7 de ${total}</p><h1 class="page-title">Checagem de segurança</h1><p class="page-sub">Estas perguntas não fazem parte das seis dimensões do MAP. Elas existem para acionar cuidado humano quando necessário. Responda com sinceridade.</p></div>
         <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="assessment-next">Continuar</button></div>
       </div>
       <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div><span class="small muted">7 de ${total}</span></div>
@@ -651,7 +667,7 @@ export function renderAssessment(state) {
 
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Mapa psicológico · etapa 8 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O MAP combina números e escuta. Estas três perguntas são opcionais e ajudam o psicólogo a compreender o contexto antes da primeira conversa.</p></div>
+      <div><p class="eyebrow">Mapa de cuidado · etapa 8 de ${total}</p><h1 class="page-title">Um espaço para a sua história</h1><p class="page-sub">O MAP combina números e escuta. Estas três perguntas são opcionais e ajudam o profissional a compreender o contexto antes da primeira conversa.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-action="assessment-back">Voltar</button><button class="btn btn-primary" data-action="finish-assessment">Concluir mapa</button></div>
     </div>
     <div class="assessment-head"><div class="progress"><div class="progress-bar" style="width:100%"></div></div><span class="small muted">8 de ${total}</span></div>
@@ -665,10 +681,10 @@ export function renderAssessment(state) {
         </div>
       </div>
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">O que acontece depois</h3><p class="card-text">O mapa não fecha diagnóstico. Ele organiza temas para a conversa clínica.</p></div>${pill('Supervisão humana', 'good')}</div>
+        <div class="card-head"><div><h3 class="card-title">O que acontece depois</h3><p class="card-text">O mapa não fecha diagnóstico. Ele organiza temas para a conversa de cuidado.</p></div>${pill('Supervisão humana', 'good')}</div>
         <div class="consent-list">
           <div class="consent-item"><span class="num">1</span><div><strong>Resultado imediato</strong><span>Você vê as seis dimensões e uma leitura inicial em linguagem simples.</span></div></div>
-          <div class="consent-item"><span class="num">2</span><div><strong>PTI compartilhado</strong><span>O psicólogo transforma os temas em objetivos, estratégias e ações entre sessões.</span></div></div>
+          <div class="consent-item"><span class="num">2</span><div><strong>PDC compartilhado</strong><span>A equipe de cuidado transforma os temas em objetivos, estratégias e ações entre encontros.</span></div></div>
           <div class="consent-item"><span class="num">3</span><div><strong>Rede de cuidado</strong><span>Se fizer sentido, você é encaminhado para um profissional da rede Omint.</span></div></div>
           <div class="consent-item"><span class="num">4</span><div><strong>Reavaliação</strong><span>Em 30, 60 e 90 dias, você compara sua percepção e ajusta o plano.</span></div></div>
         </div>
@@ -683,15 +699,14 @@ export function renderResult(state) {
   const scores = scoresOf(answers);
   const overall = overallOf(scores);
   const risk = riskOf(scores, answers);
-  const plans = ptiFor(scores);
   const riskAlert = risk === 'alto'
-    ? `<div class="risk-alert"><h3>Precisamos falar com você agora.</h3><p>Suas respostas indicam a necessidade de contato humano prioritário. A equipe clínica foi notificada nesta demonstração. Se você está em risco imediato, ligue para o CVV 188 ou para o SAMU 192.</p><div class="actions"><button class="btn btn-danger btn-sm" data-action="show-risk-protocol">Ver protocolo de risco</button><button class="btn btn-secondary btn-sm" data-action="contact-pro" data-pro="p1">Falar com psicóloga</button></div></div>`
-    : `<div class="disclaimer">Este resultado é uma leitura inicial de autorrelato. Ele não fecha diagnóstico, não mede gravidade de transtorno e não indica tratamento por si só. A conversa com um psicólogo é o próximo passo.</div>`;
+    ? `<div class="risk-alert"><h3>Precisamos falar com você agora.</h3><p>Suas respostas indicam a necessidade de contato humano prioritário. A equipe de cuidado foi notificada nesta demonstração. Se você está em risco imediato, ligue para o CVV 188 ou para o SAMU 192.</p><div class="actions"><button class="btn btn-danger btn-sm" data-action="show-risk-protocol">Ver protocolo de risco</button><button class="btn btn-secondary btn-sm" data-action="contact-pro" data-pro="p1">Falar com profissional</button></div></div>`
+    : `<div class="disclaimer">Este resultado é uma leitura inicial de autorrelato. Ele não fecha diagnóstico, não mede gravidade de transtorno e não indica tratamento por si só. A conversa com um profissional é o próximo passo.</div>`;
   const anamnesisDone = Object.values(state.anamnese || {}).some((value) => String(value || '').trim());
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Mapa inicial</p><h1 class="page-title">Seu mapa psicológico está pronto.</h1><p class="page-sub">${overall === null ? 'Ainda não há uma média disponível.' : `Média geral de ${fmt(overall)}/10.`} ${anamnesisDone ? 'Sua história também foi registrada para a conversa clínica.' : 'Você pode complementar sua história depois, com o psicólogo.'}</p></div>
-      <div class="actions"><button class="btn btn-secondary" data-route="assessment">Revisar respostas</button><button class="btn btn-primary" data-route="pti">Ver meu PTI</button></div>
+      <div><p class="eyebrow">Mapa inicial</p><h1 class="page-title">Seu mapa de cuidado está pronto.</h1><p class="page-sub">${overall === null ? 'Ainda não há uma média disponível.' : `Média geral de ${fmt(overall)}/10.`} ${anamnesisDone ? 'Sua história também foi registrada para a conversa de cuidado.' : 'Você pode complementar sua história depois, com a equipe de cuidado.'}</p></div>
+      <div class="actions"><button class="btn btn-secondary" data-route="assessment">Revisar respostas</button><button class="btn btn-primary" data-route="pti">Ver meu plano de cuidado</button></div>
     </div>
     <div class="result-grid">
       <div class="card card-pad">
@@ -703,47 +718,53 @@ export function renderResult(state) {
       <div style="display:flex;flex-direction:column;gap:16px">
         ${riskAlert}
         <div class="card card-pad">
-          <div class="card-head"><div><h3 class="card-title">Possível leitura clínica</h3><p class="card-text">Temas para investigação, não conclusões.</p></div></div>
+          <div class="card-head"><div><h3 class="card-title">Possível leitura de cuidado</h3><p class="card-text">Temas para conversa e cuidado, não diagnóstico.</p></div></div>
           <p class="card-text">${esc(readingText(scores))}</p>
           <div class="bars mt-2">${PILLARS.map((pillar) => barRow(pillar.short, scores[pillar.key])).join('')}</div>
         </div>
         <div class="card card-pad">
-          <div class="card-head"><div><h3 class="card-title">Próximos passos sugeridos</h3><p class="card-text">O PTI é construído em conjunto, não imposto pelo sistema.</p></div></div>
+          <div class="card-head"><div><h3 class="card-title">Indicações de cuidado</h3><p class="card-text">O PDC é construído em conjunto, não imposto pelo sistema.</p></div></div>
           <div class="consent-list">
-            ${plans.length ? plans.map((plan, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(plan.pillar.name)}</strong><span>${esc(plan.template.objective)}</span></div></div>`).join('') : '<div class="empty">Nenhuma dimensão respondida para sugerir próximos passos.</div>'}
+            ${careIndications(4).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
           </div>
-          <div class="actions mt-2"><button class="btn btn-primary" data-route="pti">Abrir plano terapêutico</button><button class="btn btn-secondary" data-route="network">Ver rede de cuidado</button></div>
+          <div class="actions mt-2"><button class="btn btn-primary" data-route="pti">Abrir plano de cuidado</button><button class="btn btn-secondary" data-route="network">Ver rede de cuidado</button></div>
         </div>
       </div>
     </div>
   `;
 }
 
-export function renderPTI(state) {
+export function renderCarePlan(state) {
   const answers = effectiveAnswers(state);
   const scores = scoresOf(answers);
-  const plans = ptiFor(scores);
+  const plans = carePlanFor(scores);
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Plano Terapêutico Individual</p><h1 class="page-title">Um plano feito para conversar, não para cumprir.</h1><p class="page-sub">O PTI organiza objetivos, estratégias e ações entre sessões. Ele é construído pelo psicólogo com o paciente e revisado ao longo do processo.</p></div>
+      <div><p class="eyebrow">Plano de Cuidado Individual</p><h1 class="page-title">Um plano feito para conversar, não para cumprir.</h1><p class="page-sub">O PDC organiza objetivos, estratégias e ações entre encontros. Ele é construído pela equipe de cuidado com a pessoa e revisado ao longo do processo.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="result">Voltar ao mapa</button><button class="btn btn-primary" data-route="network">Falar com profissional</button></div>
     </div>
     <div class="pti-grid">
       ${plans.length ? plans.map((plan) => `
         <article class="pti-card">
           <div class="pti-dim">${esc(plan.pillar.name)} · ${fmt(plan.score)}/10</div>
-          <h3>Objetivo terapêutico</h3>
+          <h3>Objetivo de cuidado</h3>
           <div class="pti-meta">
             <div><span>Dificuldade relatada</span><strong>${esc(plan.template.difficulty)}</strong></div>
             <div><span>Objetivo</span><strong>${esc(plan.template.objective)}</strong></div>
-            <div><span>Estratégia clínica</span><strong>${esc(plan.template.strategy)}</strong></div>
-            <div><span>Ação entre sessões</span><strong>${esc(plan.template.action)}</strong></div>
+            <div><span>Estratégia de cuidado</span><strong>${esc(plan.template.strategy)}</strong></div>
+            <div><span>Ação entre encontros</span><strong>${esc(plan.template.action)}</strong></div>
             <div><span>Indicador de evolução</span><strong>${esc(plan.template.indicator)}</strong></div>
             <div><span>Revisão</span><strong>${esc(plan.template.review)}</strong></div>
           </div>
           <label class="pti-check"><input type="checkbox" data-pti="${plan.pillar.key}"><span>Quero levar esta ação para a próxima conversa.</span></label>
         </article>
       `).join('') : '<div class="empty">Responda a pelo menos uma dimensão para visualizar um plano de exemplo.</div>'}
+    </div>
+    <div class="card card-pad mt-2">
+      <div class="card-head"><div><h3 class="card-title">Outras indicações de cuidado</h3><p class="card-text">O PDC não é só terapia. A equipe pode combinar diferentes frentes.</p></div>${pill('Multiprofissional', 'good')}</div>
+      <div class="consent-list">
+        ${careIndications(5).map((indication, index) => `<div class="consent-item"><span class="num">${index + 1}</span><div><strong>${esc(indication.title)}</strong><span>${esc(indication.text)} Profissional: ${esc(indication.professional)}.</span></div></div>`).join('')}
+      </div>
     </div>
     <div class="grid grid-2">
       <div class="card card-pad">
@@ -753,11 +774,11 @@ export function renderPTI(state) {
         </div>
       </div>
       <div class="card card-pad">
-        <div class="card-head"><div><h3 class="card-title">Seu profissional de referência</h3><p class="card-text">A rede de cuidado da Omint aparece no próximo passo.</p></div>${pill('Omint', 'good')}</div>
+        <div class="card-head"><div><h3 class="card-title">Sua rede de cuidado</h3><p class="card-text">Psicologia, nutrição, movimento e práticas integrativas, conforme sua necessidade.</p></div>${pill('Omint', 'good')}</div>
         ${proCard(PROFESSIONALS[0])}
       </div>
     </div>
-    <div class="disclaimer">Este PTI é um exemplo demonstrativo. O plano real é construído em conjunto com o psicólogo, respeitando o ritmo e as necessidades de cada pessoa.</div>
+    <div class="disclaimer">Este PDC é um exemplo demonstrativo. O plano real é construído em conjunto com a equipe de cuidado, respeitando o ritmo e as necessidades de cada pessoa.</div>
   `;
 }
 
@@ -767,7 +788,7 @@ export function renderNetwork(state) {
   return `
     <div class="page-head">
       <div><p class="eyebrow">Rede de cuidado Omint</p><h1 class="page-title">Continuar o cuidado com quem faz sentido.</h1><p class="page-sub">Profissionais de saúde da rede Omint. Neste protótipo, os contatos e a agenda são demonstrativos; nenhum agendamento real é feito.</p></div>
-      <div class="actions"><button class="btn btn-secondary" data-route="pti">Voltar ao PTI</button><button class="btn btn-primary" data-action="toast" data-message="A rede real será configurada pela Omint.">Como funciona</button></div>
+      <div class="actions"><button class="btn btn-secondary" data-route="pti">Voltar ao PDC</button><button class="btn btn-primary" data-action="toast" data-message="A rede real será configurada pela Omint.">Como funciona</button></div>
     </div>
     <div class="card card-pad">
       <div class="filter-head"><div><h3 class="card-title">Encontre um profissional</h3><p class="card-text">Busque pelo nome ou especialidade e escolha a modalidade que prefere.</p></div><button class="btn btn-secondary btn-sm" data-action="clear-network-filters">Limpar filtros</button></div>
@@ -790,7 +811,7 @@ export function renderEvolution(state) {
   const scores = scoresOf(answers);
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Acompanhamento longitudinal</p><h1 class="page-title">A evolução não precisa ser uma linha reta.</h1><p class="page-sub">Compare sua percepção ao longo do tempo. O MAP é autorrelato; a leitura clínica considera também a observação do psicólogo e indicadores qualitativos.</p></div>
+      <div><p class="eyebrow">Acompanhamento longitudinal</p><h1 class="page-title">A evolução não precisa ser uma linha reta.</h1><p class="page-sub">Compare sua percepção ao longo do tempo. O MAP é autorrelato; a leitura de cuidado considera também a observação do profissional e indicadores qualitativos.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="result">Voltar ao mapa</button><button class="btn btn-primary" data-action="reassessment">Fazer reavaliação</button></div>
     </div>
     <div class="kpi-grid">
@@ -808,10 +829,10 @@ export function renderEvolution(state) {
         return `<div class="spark-card"><h4>${esc(pillar.name)}</h4><div class="spark-meta"><strong>${fmt(current)}</strong><span>${delta >= 0 ? '+' : ''}${fmt(delta)} no período</span></div>${sparkSVG(series, pillar.color)}</div>`;
       }).join('')}
     </div>
-    <div class="disclaimer">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora clínica. A comparação deve ser feita com o psicólogo.</div>
+    <div class="disclaimer">A evolução não precisa ser linear. Em alguns momentos, o aumento da consciência sobre o sofrimento pode reduzir a pontuação sem representar piora. A comparação deve ser feita com a equipe de cuidado.</div>
     <div class="grid grid-2">
-      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Três fontes de acompanhamento</h3><p class="card-text">O MAP não vive só do questionário.</p></div></div><div class="consent-list"><div class="consent-item"><span class="num">1</span><div><strong>Autorrelato</strong><span>Como a pessoa percebe suas dificuldades e mudanças.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Observação clínica</strong><span>Registros e compreensão do psicólogo ao longo das sessões.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Indicadores qualitativos</strong><span>Mudanças percebidas na rotina, nos vínculos e nas escolhas.</span></div></div></div></div>
-      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Próxima conversa</h3><p class="card-text">Leve o mapa e o PTI para a sessão.</p></div></div><p class="card-text">A reavaliação não é uma prova. Ela serve para ajustar o plano, reconhecer avanços e identificar o que ainda precisa de cuidado.</p><div class="actions mt-2"><button class="btn btn-primary" data-route="network">Falar com psicóloga</button><button class="btn btn-secondary" data-route="diary">Abrir diário</button></div></div>
+      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Três fontes de acompanhamento</h3><p class="card-text">O MAP não vive só do questionário.</p></div></div><div class="consent-list"><div class="consent-item"><span class="num">1</span><div><strong>Autorrelato</strong><span>Como a pessoa percebe suas dificuldades e mudanças.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Observação do profissional</strong><span>Registros e compreensão do profissional ao longo dos encontros.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Indicadores qualitativos</strong><span>Mudanças percebidas na rotina, nos vínculos e nas escolhas.</span></div></div></div></div>
+      <div class="card card-pad"><div class="card-head"><div><h3 class="card-title">Próxima conversa</h3><p class="card-text">Leve o mapa e o PDC para o encontro.</p></div></div><p class="card-text">A reavaliação não é uma prova. Ela serve para ajustar o plano, reconhecer avanços e identificar o que ainda precisa de cuidado.</p><div class="actions mt-2"><button class="btn btn-primary" data-route="network">Falar com profissional</button><button class="btn btn-secondary" data-route="diary">Abrir diário</button></div></div>
     </div>
   `;
 }
@@ -820,7 +841,7 @@ export function renderDiary(state) {
   const entries = state.diary.length ? state.diary : CASES[0].diary;
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Diário emocional</p><h1 class="page-title">Registrar também é cuidar.</h1><p class="page-sub">Um espaço privado entre sessões. Neste protótipo, os registros ficam apenas no seu navegador e não são enviados a ninguém.</p></div>
+      <div><p class="eyebrow">Diário emocional</p><h1 class="page-title">Registrar também é cuidar.</h1><p class="page-sub">Um espaço privado entre encontros. Neste protótipo, os registros ficam apenas no seu navegador e não são enviados a ninguém.</p></div>
       <div class="actions"><button class="btn btn-secondary" data-route="evolution">Voltar à evolução</button></div>
     </div>
     <div class="diary-grid">
@@ -831,7 +852,7 @@ export function renderDiary(state) {
         <label class="small muted mt-2" for="diary-note" style="display:block">O que você quer registrar?</label>
         <textarea class="note-box mt-1" id="diary-note" data-diary-note placeholder="Um acontecimento, uma emoção, uma percepção...">${esc(state.diaryDraft || '')}</textarea>
         <div class="actions mt-2"><button class="btn btn-primary" data-action="add-diary">Salvar registro</button><button class="btn btn-ghost" data-action="toast" data-message="Você pode escrever só quando quiser.">Prefiro não escrever agora</button></div>
-        <div class="disclaimer mt-2">O diário é visível para você e para a equipe clínica autorizada. A empresa não tem acesso ao conteúdo individual.</div>
+        <div class="disclaimer mt-2">O diário é visível para você e para a equipe de cuidado autorizada. A empresa não tem acesso ao conteúdo individual.</div>
       </div>
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Seus registros</h3><p class="card-text">${entries.length} registro(s) nesta demonstração.</p></div></div>
@@ -852,8 +873,8 @@ export function renderClinician(state) {
   const companies = [...new Set(CASES.map((caseItem) => caseItem.company))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   return `
     <div class="page-head">
-      <div><p class="eyebrow">Portal do psicólogo</p><h1 class="page-title">A escuta clínica organizada.</h1><p class="page-sub">Casos, risco, história, formulação, PTI e evolução em um só lugar. A IA organiza temas para revisão; ela não diagnostica e não decide conduta.</p></div>
-      <div class="actions"><button class="btn btn-secondary" data-action="toast" data-message="Relatório clínico demonstrativo.">Relatório do caso</button><button class="btn btn-primary" data-action="show-risk-protocol">Protocolo de risco</button></div>
+      <div><p class="eyebrow">Portal da equipe de cuidado</p><h1 class="page-title">A escuta e o cuidado organizados.</h1><p class="page-sub">Casos, risco, história, formulação, PDC e evolução em um só lugar. A IA organiza temas para revisão; ela não diagnostica e não decide conduta.</p></div>
+      <div class="actions"><button class="btn btn-secondary" data-action="toast" data-message="Relatório do caso demonstrativo.">Relatório do caso</button><button class="btn btn-primary" data-action="show-risk-protocol">Protocolo de risco</button></div>
     </div>
     <div class="kpi-grid">
       <div class="kpi"><div class="kpi-label">Casos exibidos</div><div class="kpi-value" data-clinical-kpi="total">${cases.length}</div><div class="kpi-trend">de ${CASES.length} casos fictícios</div></div>
@@ -882,7 +903,7 @@ export function renderClinician(state) {
         ${item ? `
         <div class="case-hero">
           <div><p class="eyebrow">Caso selecionado</p><h2>${esc(item.name)}</h2><p>${item.age} anos · ${esc(item.company)} · Em acompanhamento desde ${esc(item.since)}</p><div class="case-flags">${pill(riskLabel(item.risk), riskTone(item.risk))}${pill(item.status, 'neutral')}${item.safety ? pill('Risco positivo', 'risk') : pill('Sem risco imediato', 'good')}</div></div>
-          <div class="actions"><button class="btn btn-secondary btn-sm" data-action="contact-pro" data-pro="p1">Falar com paciente</button><button class="btn btn-primary btn-sm" data-action="toast" data-message="Sessão registrada na demonstração.">Registrar sessão</button></div>
+          <div class="actions"><button class="btn btn-secondary btn-sm" data-action="contact-pro" data-pro="p1">Falar com a pessoa</button><button class="btn btn-primary btn-sm" data-action="toast" data-message="Atendimento registrado na demonstração.">Registrar encontro</button></div>
         </div>
         ${caseTabs(state)}
         ${caseTabContent(state, item)}
@@ -918,7 +939,7 @@ export function renderOmint(state) {
       <div class="kpi"><div class="kpi-label">Encaminhados</div><div class="kpi-value">${metrics.encaminhados}</div><div class="kpi-trend">Rede de cuidado</div></div>
     </div>
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">PTI ativo</div><div class="kpi-value">${metrics.ptiAtivo.toLocaleString('pt-BR')}</div><div class="kpi-trend">Plano em andamento</div></div>
+      <div class="kpi"><div class="kpi-label">PDC ativo</div><div class="kpi-value">${metrics.ptiAtivo.toLocaleString('pt-BR')}</div><div class="kpi-trend">Plano em andamento</div></div>
       <div class="kpi"><div class="kpi-label">Reavaliação</div><div class="kpi-value">${metrics.reavaliacao.toLocaleString('pt-BR')}</div><div class="kpi-trend">Retorno em 30/60/90 dias</div></div>
       <div class="kpi"><div class="kpi-label">Melhora percebida</div><div class="kpi-value">${metrics.melhora}%</div><div class="kpi-trend">Autorrelato comparado</div></div>
       <div class="kpi"><div class="kpi-label">Satisfação</div><div class="kpi-value">${metrics.nps}</div><div class="kpi-trend">NPS demonstrativo</div></div>
@@ -952,7 +973,7 @@ export function renderOmint(state) {
         </div>
       </div>
     </div>
-    <div class="disclaimer">Indicadores agregados fictícios para demonstração; os 10 casos da visão clínica são uma amostra independente. A redução de sinistro exigiria dados da Omint e um estudo específico.</div>
+    <div class="disclaimer">Indicadores agregados fictícios para demonstração; a visão da equipe é uma amostra independente. A redução de sinistro exigiria dados da Omint e um estudo específico.</div>
   `;
 }
 
@@ -964,9 +985,9 @@ export function renderAdmin(state) {
     ['map', 'Método MAP', 'Seis dimensões, 30 itens e escala 0 a 10.'],
     ['safety', 'Checagem de segurança', 'Duas perguntas e protocolo de risco.'],
     ['anamnese', 'História de vida', 'Sete dimensões qualitativas para a escuta.'],
-    ['diary', 'Diário emocional', 'Registro entre sessões, visível à equipe clínica.'],
-    ['ai', 'Assistente clínico', 'Síntese para revisão do psicólogo, sem diagnóstico.'],
-    ['academy', 'Academy', 'Conteúdos de psicoeducação recomendados pelo PTI.'],
+    ['diary', 'Diário emocional', 'Registro entre encontros, visível à equipe de cuidado.'],
+    ['ai', 'Assistente de cuidado', 'Síntese para revisão do profissional, sem diagnóstico.'],
+    ['academy', 'Academy', 'Conteúdos de psicoeducação recomendados pelo PDC.'],
   ];
   return `
     <div class="page-head">
@@ -996,10 +1017,10 @@ export function renderAdmin(state) {
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Privacidade e ética</h3><p class="card-text">Regras que precisam estar corretas desde o protótipo.</p></div>${pill('LGPD', 'neutral')}</div>
         <div class="consent-list">
-          <div class="consent-item"><span class="num">1</span><div><strong>Dado sensível</strong><span>Acesso individual apenas para a pessoa e a equipe clínica autorizada.</span></div></div>
+          <div class="consent-item"><span class="num">1</span><div><strong>Dado sensível</strong><span>Acesso individual apenas para a pessoa e a equipe de cuidado autorizada.</span></div></div>
           <div class="consent-item"><span class="num">2</span><div><strong>Empresa vê agregado</strong><span>Nenhum nome, resposta ou dimensão individual no painel Omint.</span></div></div>
           <div class="consent-item"><span class="num">3</span><div><strong>Supervisão humana</strong><span>A IA organiza temas para revisão. Não diagnostica nem define tratamento.</span></div></div>
-          <div class="consent-item"><span class="num">4</span><div><strong>CFP e SATEPSI</strong><span>O MAP é monitoramento autorreferido, não teste psicológico validado. Produto clínico exige validação e responsável técnico.</span></div></div>
+          <div class="consent-item"><span class="num">4</span><div><strong>CFP e SATEPSI</strong><span>O MAP é monitoramento autorreferido, não teste psicológico validado. Produto de cuidado exige validação e responsável técnico.</span></div></div>
         </div>
       </div>
       <div class="card card-pad">
@@ -1014,8 +1035,8 @@ export function renderAdmin(state) {
       </div>
       <div class="card card-pad">
         <div class="card-head"><div><h3 class="card-title">Consentimento</h3><p class="card-text">Texto base para a Omint revisar com jurídico e psicologia.</p></div></div>
-        <p class="card-text">Li e concordo com o uso das minhas respostas para mapeamento psicológico e acompanhamento clínico. Entendo que o MAP é monitoramento autorreferido, não diagnóstico, e que posso solicitar acesso, correção, exclusão ou revogar o consentimento. Em situação de risco, o protocolo de cuidado será acionado.</p>
-        <div class="disclaimer mt-2">Este texto é demonstrativo. A versão final precisa de revisão jurídica e do psicólogo responsável técnico.</div>
+        <p class="card-text">Li e concordo com o uso das minhas respostas para mapeamento de cuidado e acompanhamento de cuidado. Entendo que o MAP é monitoramento autorreferido, não diagnóstico, e que posso solicitar acesso, correção, exclusão ou revogar o consentimento. Em situação de risco, o protocolo de cuidado será acionado.</p>
+        <div class="disclaimer mt-2">Este texto é demonstrativo. A versão final precisa de revisão jurídica e do profissional responsável técnico.</div>
       </div>
     </div>
   `;
@@ -1034,7 +1055,7 @@ export function modalRisk() {
   return {
     title: 'Protocolo de risco',
     sub: 'Situações de risco exigem avaliação específica.',
-    body: `<p>O MAP não é um protocolo de avaliação de risco. Quando há ideação suicida, autolesão, violência ou comprometimento grave do funcionamento, a conduta é humana e prioritária.</p><div class="consent-list mt-2"><div class="consent-item"><span class="num">1</span><div><strong>Contato imediato</strong><span>Ligar para a pessoa, confirmar segurança e acionar a rede de apoio.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Emergência</strong><span>CVV 188, SAMU 192 ou serviço de emergência local. Em risco imediato, não deixar a pessoa sozinha.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Registro</strong><span>Registrar conduta, horário e encaminhamento no prontuário, com acesso restrito.</span></div></div><div class="consent-item"><span class="num">4</span><div><strong>Supervisão</strong><span>Discutir o caso em supervisão clínica e revisar o PTI.</span></div></div></div>`,
+    body: `<p>O MAP não é um protocolo de avaliação de risco. Quando há ideação suicida, autolesão, violência ou comprometimento grave do funcionamento, a conduta é humana e prioritária.</p><div class="consent-list mt-2"><div class="consent-item"><span class="num">1</span><div><strong>Contato imediato</strong><span>Ligar para a pessoa, confirmar segurança e acionar a rede de apoio.</span></div></div><div class="consent-item"><span class="num">2</span><div><strong>Emergência</strong><span>CVV 188, SAMU 192 ou serviço de emergência local. Em risco imediato, não deixar a pessoa sozinha.</span></div></div><div class="consent-item"><span class="num">3</span><div><strong>Registro</strong><span>Registrar conduta, horário e encaminhamento no registro de cuidado, com acesso restrito.</span></div></div><div class="consent-item"><span class="num">4</span><div><strong>Supervisão</strong><span>Discutir o caso em supervisão de cuidado e revisar o PDC.</span></div></div></div>`,
     foot: `<button class="btn btn-secondary btn-sm" data-action="close-modal">Fechar</button><button class="btn btn-danger btn-sm" data-action="toast" data-message="Contato humano registrado na demonstração.">Registrar contato</button>`,
   };
 }
